@@ -14,7 +14,7 @@ Keep the file names: the war's name is the module's context path (`/ebx-layout-d
 
 ## Requirements
 
-- An EBX whose web applications use the Jakarta servlet API (Tomcat 10 or later). Seen running on **EBX 6.2.3-hf-1 and 6.3.0 (rc2 to GP)**;
+- An EBX whose web applications use the Jakarta servlet API (Tomcat 10 or later);
   the code calls the public EBX Java API only, nothing of 6.3 in particular.
 - Java 11 or later.
 - `jackson-annotations`, `jackson-core` and `jackson-databind` 2.x on the server classpath. A FastTrack server has them in

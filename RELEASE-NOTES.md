@@ -1,5 +1,76 @@
 # Layout Designer for ON EBX: release notes
 
+## 1.32.0 (2026-12-01)
+
+Module classes, static files and **the runtime jar** (two new classes for blocks of other modules): no data model change.
+Replace the module and the runtime jar in the server's `lib`, then restart ON EBX.
+
+- **Home pages, component *My tasks*** ([HOME-PAGE.md](docs/HOME-PAGE.md#my-tasks)): the workflow tasks waiting for the user
+  who opens the page, read with their own session through the public workflow API (allocated to them, offered to their
+  roles), late ones first, counters (taken, offered, late), some workflows only, a click opens the task in EBX's inbox inside
+  the current perspective. Kept per user until EBX writes in its workflow tables. Checked by `homepage_validate`.
+- **Home pages, seven more components** ([HOME-PAGE.md](docs/HOME-PAGE.md#start-a-request)): *Start a request* (launch a
+  published workflow as the user, the first task opens when it is theirs), *Recent activity* (records created or changed
+  lately, by anyone or by me), *Due dates* (records whose date falls in the next days, late ones on top), *Chart* (records by
+  value of a field or by month), *Suspects to decide* (Match and Merge pairs left on a table), *Records on a map*
+  (OpenStreetMap, by latitude and longitude fields), *Search* (an explorer of the table opened on the text typed, or EBX's
+  full-text search). Each reads with the user's session and is kept until its table changes; `homepage_validate` checks
+  their settings.
+- **Blocks of other modules** ([HOME-PAGE.md](docs/HOME-PAGE.md#blocks-of-other-modules)): `HomeComponent` and
+  `HomeComponents` in the runtime jar; a registered block shows in the builder under *Other modules* and in a page as
+  `ext:<name>`.
+
+## 1.31.0 (2026-11-28)
+
+Home pages ([HOME-PAGE.md](docs/HOME-PAGE.md)). Module classes, static files and the module's data model: no runtime
+jar change; **one restart** (new service, new tables `HomePage`, `UserHomePage` and `HomePageRead` in the dataset
+`LayoutDesigner`).
+
+- **Service *Home page*** (`ebx-layout-designer@HomePage`), for a perspective action, parameter `hpPage` = the page's code
+  (empty: the default page). Every user sees the page; administrators and the page's editor roles edit it in place.
+- **Builder** with the designer's frame and the look of the forms it draws: palette, canvas, inspector, drag and drop,
+  bin, undo, desktop / tablet / phone widths, every text in each locale, Markdown and variables (`{hello}`, `{firstName}`,
+  `{date}`…). Rows of 1 to 4 columns that rearrange by the width the page has (container queries).
+- **Components**: banner (with a logo), key figures, news, heading, text, callout, divider, spacer, image, photo gallery,
+  carousel, video, external content, shortcut tiles, buttons, link list.
+- **EBX data, read on the server with the user's rights**: *Table records* (filter, published view or chosen columns and
+  sort, table / list / cards, opens the record), *Quality indicators* (completeness by field, records without validation
+  error, errors and warnings, breakdown by a field as a donut or bars), record counts on tiles and key figures.
+- **Variants per role and personal pages**, as for record forms: a page has a standard version and variants given to
+  roles (each user gets the first variant of one of their roles: a page is assigned to a role with nothing to build),
+  and, when the page allows it, each user can make their own version (*Personalise my page*, *Back to the reference
+  page*).
+- No library: the page is plain JavaScript, CSS and SVG.
+- **Announcements**: a message shown at the top of every version of a page (variants and personal pages included) for a
+  period, at a level (information, attention, alert), to chosen roles or to everyone, with a *Got it* button recorded per
+  user (table `HomePageRead`), or kept until its end. Set in the page settings of the builder, or for every page at once
+  through the MCP server ([HOME-PAGE.md](docs/HOME-PAGE.md#announcements)).
+- **MCP tools for home pages**: `homepage_list`, `homepage_get`, `homepage_validate` (structure, components, and the
+  tables, fields and filters the blocks read), `homepage_put` (with `expected_version`), `homepage_announce`,
+  `homepage_unannounce`; `layout_help(topic: "homepages")` gives the format.
+- **What a page shows follows the user's rights in EBX**: a table or a field hidden from a user is not shown (the block
+  says so, or the column is left out), record by record when an access rule decides it. What a block read is kept per
+  user for a short time (`-Debx.layoutDesigner.homePage.cacheSeconds`, 60 by default) while the table has not changed;
+  the table's validation report, the costly part of a quality block, is read once per table for that time, and
+  quality indicators and counts are computed once for all the users EBX shows every record and the same fields of the
+  table. Users who ask for the same thing at the same time wait for one computation; the blocks of a page are read
+  together on a pool of their own (`-Debx.layoutDesigner.homePage.threads`, half the processors, 2 to 4), never on the
+  explorer's ([HOME-PAGE.md](docs/HOME-PAGE.md#what-a-user-sees-of-ebx-data-and-what-it-costs)).
+- `layout_validate` names the component that replaces `asOfTree`, `stateTimeline` and `delta` by its current name
+  (`dated.<type>` of the module `ebx-effective-dated`); the message quoted the names the module first had.
+- Documentation, release notes and code comments: wording only.
+
+- **Quality indicators, validation figures**: a message EBX reports on the table (a unique
+  key, a table rule) now counts the records it names, which "records in error" and the compliance left out; when EBX's report is cut (about 1,000 messages), the figures say *at
+  least* / *at most* and a line under the block says why; EBX's "too many messages" notice is no longer counted as an
+  error.
+- **Builder, "Changed, not saved"**: the status compares the page with what it was when the builder opened. Undoing
+  every change brings back "Saved", and leaving the builder no longer asks to drop changes that are gone. A new page, a
+  preview and a draft stay unsaved.
+- **Long values in narrow blocks**: a long name in a record list ran past the card's edge; it is now cut with an
+  ellipsis, the whole text in the tooltip. A long label of a quality figure ("Enregistrements" in a narrow column) breaks
+  inside its tile.
+
 ## 1.30.0 (2026-11-23)
 
 Record forms on models packaged in a module ([INSTALL.md](docs/INSTALL.md), [OPERATIONS.md](docs/OPERATIONS.md)).
@@ -49,20 +120,20 @@ no restart (reload the module's context).
 
 ## 1.27.0 (2026-11-02)
 
-- **Breaking:** `asOfTree`, `stateTimeline` and `delta` leave the Layout Designer. They were written for one project
-  (ROSA) and are now registered components of its module `ebx-rosa`, unchanged: write `{"type": "custom", "cls":
-  "rosa.asOfTree", …}` (and `rosa.stateTimeline`, `rosa.delta`) with the same keys. A layout that still names the old
-  types shows unknown blocks until it is converted; `layout_validate` names the replacement. The explorer's "in force
+- **Breaking:** `asOfTree`, `stateTimeline` and `delta` leave the Layout Designer. They serve one kind of
+  model (effective-dated) and are now registered components of the module `ebx-effective-dated`, unchanged: write
+  `{"type": "custom", "cls": "dated.asOfTree", …}` (and `dated.stateTimeline`, `dated.delta`) with the same keys.
+  A layout that still names the old types shows unknown blocks until it is converted; `layout_validate` names the replacement. The explorer's "in force
   on" date (`asOf`) and the computed value `stateAt` stay: they are generic, and the `ldfAsOf:<user>` key the explorer
-  writes is still read by `rosa.asOfTree`. (The module was renamed `ebx-effective-dated` shortly after and its components
-  `dated.asOfTree`, `dated.stateTimeline`, `dated.delta`; the message of `layout_validate` still quotes the first names.)
+  writes is still read by `dated.asOfTree`. (The module and its components first carried another name; the module
+  converts layouts stored under it.)
 - Registered components get what the built-in blocks use: `ComponentSupport.current()` (record, association rows,
   linked record, displayed values, field and record permissions, links that open a record in EBX's modal pop-up,
   once-per-display style sheets and scripts), `LayoutComponent.designerSpec()` (the component's settings in the
   designer's inspector, same controls as the built-in blocks; carried by `layout_describe_table` and the model export)
   and `LayoutComponent.title()` (a default panel title). A component that does not use them works as before.
 - Runtime jar changed: installing 1.27.0 needs a Tomcat restart, like every runtime change.
-- **MCP Apps form preview** (prototype, merged into main on 2026-11-04) ([MCP.md](docs/MCP.md#form-preview-mcp-apps-1270-prototype)): `layout_get`, `layout_starter` and
+- **MCP Apps form preview** (prototype) ([MCP.md](docs/MCP.md#form-preview-mcp-apps-1270-prototype)): `layout_get`, `layout_starter` and
   `layout_validate` point at the UI resource `ui://ebx-layout-designer/form-preview`, which a host supporting MCP Apps (the
   Claude desktop chat) draws as a mock-up of the record form, check findings placed on their blocks. Read-only; the labels
   come from `layout_describe_table` through the host. The answers carry `designerLink`, the designer's absolute address.
@@ -90,7 +161,7 @@ no restart (reload the module's context).
   (the fund's name as it was on that date on a sub-fund's card, not its current name): one statement per page, cards only.
 - The 1.24.0 blocks take the theme's main colour from `--ldf-main` (audit rule, lot C).
 
-## 1.24.1 (2026-10-24, RC install: 1.24.0 ROSA blocks + robustness audit lots A-G)
+## 1.24.1 (2026-10-24, the 1.24.0 blocks + robustness audit lots A-G)
 
 - No change of its own: the build that brings together 1.24.0 and the robustness lots of 1.23.1 to 1.23.3.
 
@@ -103,7 +174,7 @@ no restart (reload the module's context).
   of one entity as bands on a time scale, open-ended bands faded, today's line, a marker on a date of the record, the
   current state highlighted when the form is a state) and `delta` (a before/after report kept as JSON in a text field,
   field by field, one section per row of an association). All three are in the designer's palette, category *Time* and
-  *Quality*. Built for the ROSA fund repository (AMF), generic in the model they read.
+  *Quality*. Written for a repository of funds, generic in the model they read.
 
 ## 1.23.3 (2026-10-24, robustness audit lots E, F and G)
 
@@ -140,8 +211,8 @@ no restart (reload the module's context).
 
 - **No more OR between a sub-query and another condition** (audit L2-09): a search over a `lookup` value, a flag or a tile that
   combines a count, a "same value" or suspects with another field is written as ONE `t."$pk" IN (SELECT ... UNION SELECT ...)`
-  (each member one branch), never `(IN (SELECT ...)) OR LIKE ...`, which EBX evaluates record by record (17 minutes on one core,
-  not cancellable). The LIKE keeps no CAST on a text field and gets ESCAPE only when the text holds `%`, `_` or `\`. The
+  (each member one branch), never `(IN (SELECT ...)) OR LIKE ...`, which EBX evaluates record by record (not
+  cancellable). The LIKE keeps no CAST on a text field and gets ESCAPE only when the text holds `%`, `_` or `\`. The
   check refuses (error) an `any` that mixes a Match and Merge state with such a sub-query: write two flags. The search leaves
   such a metadataset source out when a lookup is searched too.
 - **Favorites read by key** (L2-16): one predicate on user, explorer, dataspace and dataset instead of a sweep of the whole table,
@@ -171,7 +242,7 @@ no restart (reload the module's context).
   A button hidden on this record can no longer be launched by typing the service's address: message "no longer available for
   this record", nothing launched.
 - **Session conditions documented as display only** (L2-02): they protect nothing; EBX's web component accepts a `trackingInfo`
-  parameter (possible, not measured yet), so prefer a session attribute. Guide, format reference and the designer's hint say so.
+  parameter (it may reach the session), so prefer a session attribute. Guide, format reference and the designer's hint say so.
 - **No more 8-second wait after a launch** (L2-23): the first task is looked for once after about a second; if it is not there
   the user goes to the inbox with the message "Launched. The work will appear in your inbox."
 - **No exception text shown** (L2-12, this service only): a failed launch says "could not be launched, ask an administrator to
@@ -213,14 +284,13 @@ no restart (reload the module's context).
 ## 1.21.1 (2026-10-16)
 
 - **Typing no longer queues searches.** EBX answers a page's requests one after the other, so a request replaced by a newer
-  one could not be stopped on the server (measured: the newer one waited 5.6 s behind it). The page now sends nothing while
+  one could not be stopped on the server. The page now sends nothing while
   a request runs and keeps only the latest one waiting.
 - List view: a row's buttons stay on one line.
 - **Match and Merge values read in the metadataset (editor's advice).** A count on the add-on's values alone ("Suspect",
-  state, golden…) is made on the metadataset's `RecordMetadata` (`./hasSuspects = 'true'`: 5 ms against 2.0 s through the
-  linked field on 576,692 records) when the user sees every record and every record has its metadata row; otherwise as
+  state, golden…) is made on the metadataset's `RecordMetadata` (`./hasSuspects = 'true'`) when the user sees every record and every record has its metadata row; otherwise as
   before. Lists and combined counts JOIN the metadataset once (`LEFT JOIN mds."/root/RecordMetadata" rmd ON
-  FK_AS_STRING(rmd.functionalId) = t."$pk"`: 1.3 s against 4.5 s) instead of a sub-query or the linked field, and the
+  FK_AS_STRING(rmd.functionalId) = t."$pk"`) instead of a sub-query or the linked field, and the
   "suspects" computed value reads `hasSuspects` there instead of the `Suspected` table.
 
 ## 1.21.0 (2026-10-15)
@@ -245,7 +315,7 @@ no restart (reload the module's context).
   without a value can be renamed (`group.emptyLabel`).
 - A condition on a Match and Merge linked field (state, golden, suspects…) now combines with a computed value: SQL reads
   it in the metadataset. Before, such a flag was dropped without a message.
-- Fixes found reproducing the Companies explorer: a tree row that is its own parent (NACE sections) is a root (values were
+- Fixes: a tree row that is its own parent (NACE sections) is a root (values were
   indented 12 levels); a header link with a blank `table` opens the explorer's own table (it was not drawn).
 
 ## 1.19.0 (2026-10-15)
@@ -264,17 +334,15 @@ no restart (reload the module's context).
   facet, tile, sort and page becomes an EBX XPath predicate run by a `Request` with the user's session (EBX's own
   index), or an EBX SQL statement when a computed value is involved (a count or a value read through a linked table,
   Match and Merge suspects through the add-on's metadataset). Nothing to build at the first opening, a change made in
-  EBX shows in the next answer, and the explorer gets faster whenever EBX's engine does. Measured on 576,692 persons
-  before the change: 15 s for the first opening, 2 to 15 s per action.
+  EBX shows in the next answer, and the explorer gets faster whenever EBX's engine does.
 - Text search compares like EBX (case-insensitive substring; accents count). A `lookup` with `prefer` now takes the
   smallest value among the preferred linked records. A `provided` (Java) value shows on cards only.
 - The statements of one page are sent to EBX at the same time (the explorer's own pool, the user's session shared as
   Insight's profiling does), and EBX's answers are kept a minute: shared between users who see every record (EBX checks
-  it), per user otherwise, one computation when several users ask the same thing at once. 200 simultaneous users on
-  576,692 records: median 2.5-4 s once answers are kept, against 47-519 s without.
-- Text filters in SQL without `CAST`/`ESCAPE` so EBX's index serves them (editor's advice: 4 s to 0.1-0.4 s); suspects
+  it), per user otherwise, one computation when several users ask the same thing at once.
+- Text filters in SQL without `CAST`/`ESCAPE` so EBX's index serves them (editor's advice); suspects
   in SQL as one `IN` over a `UNION`. Under a filter, a long list of values says "more than N" instead of counting them.
-- Rights checked with test accounts on a copy: records hidden by a record rule, hidden fields and a hidden linked table
+- Records hidden by a record rule, hidden fields and a hidden linked table
   never show in counts, facets, searches or cards; users with restricted rights never share answers.
 - Administrators: `explain=1` (each statement sent to EBX and its time), `route=sql`, `parallel=0`, and a load test.
 
@@ -351,8 +419,7 @@ no restart (reload the module's context).
 - **A form never waits for the geocoding service any more.** The *map* and *sites on a map* blocks placed an address
   without coordinates by asking Nominatim while the form was being drawn: about 0.8 s per address plus the 1.1 s the
   public service asks between two calls, up to six addresses per form, and again after every restart (memory cache).
-  Measured on EBX 6.2.3 on the supplier form: 0.7 to 6.2 s for a record opened for the first time, 0.5 to 0.8 s once its
-  addresses were known. Now an address not known yet is looked up by one background thread and shows "position being
+  Now an address not known yet is looked up by one background thread and shows "position being
   looked up"; it is placed at the next opening. Positions found are kept in a file (`<ebx.home>/layout-designer-geocache.tsv`,
   property `ebx.layout.geocoder.cache`, `off` to disable) and read back after a restart.
 
@@ -402,13 +469,11 @@ no restart (reload the module's context).
   page that draws this grid alone (module service `LayoutGrid`, never in a menu), with EBX's own toolbar, "+", filter
   and paging; the "+" creates a row already linked to the record. The block's and the tab's counters follow a row added or
   removed in the frame (Data Services `…/<association>:count`, with the user's permissions), and the frame fits the height
-  of what it shows (a short grid, an open creation form). Measured on EBX 6.2.3 on
-  a supplier form with five grids: about 0.75 s of server rendering instead of about 5 s (each native grid costs about
-  1 s on 6.2.3, much less on 6.3). A grid the user may not see (role, EBX permission) is not drawn in the frame either.
+  of what it shows (a short grid, an open creation form). A grid the user may not see (role, EBX permission) is not drawn in the frame either.
 
 ## 1.10.2 (2026-10-12)
 
-- **A bin to remove a block or a field** (contributed by Christian Mayor, PR #1): drop a block or a field on the bin at
+- **A bin to remove a block or a field**: drop a block or a field on the bin at
   the bottom right of the designer to remove it from the form; a whole block can now be dragged by its body, not only by
   its tag. Undo puts it back. The bin is hidden in Preview mode.
 
@@ -421,8 +486,7 @@ no restart (reload the module's context).
   (`SessionPermissions.getNodeAccessPermission` / `getAdaptationAccessPermission`): a field the user may not read is left
   out of a panel and of every list, a record they may not see is left out of rows, counts, the hierarchy and "Used by",
   and a block whose fields are all out of reach is not drawn at all; *Arrange my form* does not even name such a block.
-  Checked on EBX 6.2.3 with a buyer account and dataset permissions hiding a group, one field of a panel and one field of
-  another tab. The designer itself is for administrators only.
+  The designer itself is for administrators only.
 
 ## 1.10.0 (2026-10-12)
 
@@ -536,8 +600,6 @@ no restart (reload the module's context).
 
 ## 1.4.4 (2026-10-09)
 
-Fixes from the "layout module tests" report.
-
 - **Back to the table**: a *Close* button in the designer's bar (it asks first when changes are not saved).
 - **Activation**: the module's folder is also found when Tomcat declares it in `conf/server.xml` (a Tomcat run by
   Eclipse), with a relative `docBase`, or under `wtpwebapps`. A table missing from the XSD now says so.
@@ -641,8 +703,5 @@ First release.
   (with a backup) and can put the previous form back. For a DMA model, the class is declared in the model screen (or
   with the `data-model` MCP operation `set_form_layout`) and the model republished.
 - Public EBX Java API only; no MCP server needed; Java 11 bytecode.
-
-Seen running on EBX 6.3.0-rc2 (FastTrack): the module model Companies (73 fields, 11 associations) and a DMA model of
-B2C customers (3 tables, three validation rules of each severity).
 
 Known limitations: see `docs/USER-GUIDE.md`, section *Limitations*.

@@ -213,7 +213,7 @@ case, both conditions must hold, and the session is read when the form opens: a 
 next display. The canvas tags the item with its condition.
 
 This only arranges what is shown; it protects nothing. EBX's web component accepts a `trackingInfo` parameter in its
-address, so a user may be able to set the tracking info a condition compares (not measured yet: consider it possible).
+address, so a user may be able to set the tracking info a condition compares.
 For a condition that must hold, prefer a **session attribute**, and use EBX permissions for what must really be refused.
 A workflow button is tested again when it is launched (its condition on the record, on workflows and on the session): if
 it no longer holds, nothing is launched and the user is told so. After a launch the first task opens when it is ready
@@ -278,8 +278,7 @@ Since 1.27.0:
 - `title(block, locale)` gives the panel a default title when the layout sets none.
 
 Worked example: the module `ebx-effective-dated`, whose components `dated.asOfTree`, `dated.stateTimeline` and
-`dated.delta` were the designer's own blocks (`asOfTree`, `stateTimeline`, `delta`) until 1.26.0. The module was first
-named `ebx-rosa` with `rosa.*` names, which the message of `layout_validate` still quotes.
+`dated.delta` were the designer's own blocks (`asOfTree`, `stateTimeline`, `delta`) until 1.26.0.
 
 ## 10. Limitations
 
@@ -297,7 +296,6 @@ named `ebx-rosa` with `rosa.*` names, which the message of `layout_validate` sti
 - The **change history** block needs history activated on the table; *Linked record*, *Hierarchy* and *Link to the
   record* open the target in a new tab.
 - Previews of the blocks that read an association's rows are indicative in the designer; the form shows the real values.
-- Seen running on EBX 6.2.3-hf-1 and 6.3.0 (rc2 to GP), with the locales en-US, fr-FR and it-IT.
 
 ## 11. Explorers
 
@@ -344,3 +342,25 @@ then **Actions › Design the explorer** (or *The explorer* in the form designer
 
 The format is described in [EXPLORER-FORMAT.md](EXPLORER-FORMAT.md).
 
+## 12. Home pages (1.31.0)
+
+A home page is built by drag and drop, in the same workshop as the form: a palette of components, the page, settings.
+Put the service **Home page** (`ebx-layout-designer@HomePage`) in a perspective's menu, with the parameter `hpPage` = the
+page's code (empty: the default page). Administrators and the page's editor roles change it in place with **Edit the
+page**.
+
+- **Components**: banner (with a logo), key figures, news, heading, text, callout, divider, spacer, image, photo gallery,
+  carousel, video, external content, shortcut tiles, buttons, link list; and EBX data, read with the user's rights:
+  *Table records* (filter, published view or chosen columns) and *Quality indicators* (completeness, compliance,
+  breakdown); *My tasks* (the workflow tasks waiting for the user, taken by them or offered to their roles, late ones
+  first, a click opens the task); *Start a request* (launch a workflow, its first task opens when it is the user's);
+  *Recent activity*; *Due dates*; *Chart* (by value or by month); *Suspects to decide* (Match and Merge); *Records on a
+  map*; *Search* (an explorer of the table opened on the text typed); and the blocks other modules register (*Other
+  modules*). After changing a source, **Refresh the data**.
+- **Variants**: as for the form, a page has a standard version and variants given to roles, in priority order. Each
+  user gets the first variant they have a role for: a page is assigned to a role with nothing for the user to build.
+  *Variant* in the top bar, *+ New variant (copy)*, *View as* and the list "Who gets which page" in the page settings.
+- **Personal page**: when the page allows it (*Users can personalise their page*), each user can, with *Personalise my
+  page*, start from the version they get and save their own; *Back to the reference page* drops it.
+
+Components and format in detail: [HOME-PAGE.md](HOME-PAGE.md).

@@ -47,7 +47,7 @@ public final class LayoutMcpTest
 		LayoutMcpTest.check("initialize echoes the version", "2025-03-26".equals(init.path("result").path("protocolVersion").asText()));
 		LayoutMcpTest.check("initialize names the server", "ebx-layout-designer".equals(init.path("result").path("serverInfo").path("name").asText()));
 		final JsonNode admin = LayoutMcpEndpoint.dispatch(LayoutMcpTest.JSON.readTree("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}"), tools, true);
-		LayoutMcpTest.check("ten tools for an administrator", admin.path("result").path("tools").size() == 10);
+		LayoutMcpTest.check("sixteen tools for an administrator (six for home pages)", admin.path("result").path("tools").size() == 16);
 		final JsonNode other = LayoutMcpEndpoint.dispatch(LayoutMcpTest.JSON.readTree("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/list\"}"), tools, false);
 		LayoutMcpTest.check("no tool for anyone else", other.path("result").path("tools").size() == 0);
 		boolean schemas = true;

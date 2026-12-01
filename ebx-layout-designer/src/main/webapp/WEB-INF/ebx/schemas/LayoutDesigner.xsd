@@ -2,7 +2,8 @@
 <!--LayoutDesigner: data model of the ebx-layout-designer module. One row of FormLayout per (data model, table):
     the layout drawn in the designer, as JSON, read at each display by com.on.ebx.layout.runtime.ConfigurableForm.
     UserFormPreference: one user's own arrangement of a form, laid over that layout.
-    ExplorerLayout (1.16.0): explorers, search pages over a table; ExplorerFavorite: the records a user starred in one.-->
+    ExplorerLayout (1.16.0): explorers, search pages over a table; ExplorerFavorite: the records a user starred in one.
+    HomePage (1.31.0): home pages built by drag and drop, with their variants per role; UserHomePage: a user's own version of one; HomePageRead: the announcements a user marked as read.-->
 <xs:schema xmlns:osd="urn:ebx-schemas:common_1.0" xmlns:fmt="urn:ebx-schemas:format_1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
     <xs:import namespace="urn:ebx-schemas:common_1.0" schemaLocation="http://schema.orchestranetworks.com/common_1.0.xsd"/>
     <xs:annotation>
@@ -404,6 +405,234 @@
                                     <xs:documentation xml:lang="en-US"><osd:label>Added on</osd:label></xs:documentation>
                                     <xs:documentation xml:lang="fr-FR"><osd:label>Ajouté le</osd:label></xs:documentation>
                                     <xs:documentation xml:lang="it-IT"><osd:label>Aggiunto il</osd:label></xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <!-- 1.31.0 home page: one row per page built in the home page builder (HomePageUserService), its content as JSON -->
+                <xs:element name="HomePage" minOccurs="0" maxOccurs="unbounded">
+                    <xs:annotation>
+                        <xs:documentation xml:lang="en-US">
+                            <osd:label>Home pages</osd:label>
+                            <osd:description>Home pages built by drag and drop, shown by the HomePage service (perspective action, parameter hpPage = the page code).</osd:description>
+                        </xs:documentation>
+                        <xs:documentation xml:lang="fr-FR">
+                            <osd:label>Pages d'accueil</osd:label>
+                            <osd:description>Pages d'accueil composées par glisser-déposer, affichées par le service HomePage (action de perspective, paramètre hpPage = code de la page).</osd:description>
+                        </xs:documentation>
+                        <xs:documentation xml:lang="it-IT">
+                            <osd:label>Pagine iniziali</osd:label>
+                        </xs:documentation>
+                        <xs:appinfo>
+                            <osd:table>
+                                <primaryKeys>/code </primaryKeys>
+                                <defaultLabel>${./label}</defaultLabel>
+                            </osd:table>
+                        </xs:appinfo>
+                    </xs:annotation>
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="code" minOccurs="1" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Code</osd:label><osd:description>Value of the hpPage parameter of the perspective action.</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Code</osd:label><osd:description>Valeur du paramètre hpPage de l'action de perspective.</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Codice</osd:label></xs:documentation>
+                                </xs:annotation>
+                                <xs:simpleType>
+                                    <xs:restriction base="xs:string"><xs:maxLength value="80"/></xs:restriction>
+                                </xs:simpleType>
+                            </xs:element>
+                            <xs:element name="label" type="xs:string" minOccurs="0" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Name</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Nom</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Nome</osd:label></xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                            <xs:element name="isDefault" type="xs:boolean" minOccurs="1" maxOccurs="1" default="false">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Default page</osd:label><osd:description>Shown by a perspective action with no hpPage parameter.</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Page par défaut</osd:label><osd:description>Affichée par une action de perspective sans paramètre hpPage.</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Pagina predefinita</osd:label></xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                            <xs:element name="editors" type="xs:string" minOccurs="0" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Editor roles</osd:label><osd:description>Roles that may change the page, comma-separated. Administrators always may.</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Rôles éditeurs</osd:label><osd:description>Rôles qui peuvent modifier la page, séparés par des virgules. Les administrateurs le peuvent toujours.</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Ruoli editori</osd:label></xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                            <xs:element name="page" minOccurs="0" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Page (JSON)</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Page (JSON)</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Pagina (JSON)</osd:label></xs:documentation>
+                                </xs:annotation>
+                                <xs:simpleType>
+                                    <xs:restriction base="osd:text"/>
+                                </xs:simpleType>
+                            </xs:element>
+                            <xs:element name="version" type="xs:int" minOccurs="0" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Version</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Version</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Versione</osd:label></xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                            <xs:element name="updatedBy" type="xs:string" minOccurs="0" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Updated by</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Modifiée par</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Modificata da</osd:label></xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                            <xs:element name="updatedOn" type="xs:dateTime" minOccurs="0" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Updated on</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Modifiée le</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Modificata il</osd:label></xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <!-- 1.31.0 home page: one user's own version of a home page that lets users personalise it ("personal": true) -->
+                <xs:element name="UserHomePage" minOccurs="0" maxOccurs="unbounded">
+                    <xs:annotation>
+                        <xs:documentation xml:lang="en-US">
+                            <osd:label>Personal home pages</osd:label>
+                            <osd:description>A user's own version of a home page, built from the variant of the page they get. Deleting a row puts the user back on the page as designed.</osd:description>
+                        </xs:documentation>
+                        <xs:documentation xml:lang="fr-FR">
+                            <osd:label>Pages d'accueil personnelles</osd:label>
+                            <osd:description>La version d'une page d'accueil propre à un utilisateur, construite à partir de la variante de la page qu'il reçoit. Supprimer une ligne remet l'utilisateur sur la page telle qu'elle est conçue.</osd:description>
+                        </xs:documentation>
+                        <xs:documentation xml:lang="it-IT">
+                            <osd:label>Pagine iniziali personali</osd:label>
+                        </xs:documentation>
+                        <xs:appinfo>
+                            <osd:table>
+                                <primaryKeys>/user /page </primaryKeys>
+                                <defaultLabel>${./user} · ${./page}</defaultLabel>
+                            </osd:table>
+                        </xs:appinfo>
+                    </xs:annotation>
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="user" minOccurs="1" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>User</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Utilisateur</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Utente</osd:label></xs:documentation>
+                                </xs:annotation>
+                                <xs:simpleType>
+                                    <xs:restriction base="xs:string"><xs:maxLength value="200"/></xs:restriction>
+                                </xs:simpleType>
+                            </xs:element>
+                            <xs:element name="page" minOccurs="1" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Home page</osd:label><osd:description>Code of the home page (table HomePage).</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Page d'accueil</osd:label><osd:description>Code de la page d'accueil (table HomePage).</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Pagina iniziale</osd:label></xs:documentation>
+                                </xs:annotation>
+                                <xs:simpleType>
+                                    <xs:restriction base="xs:string"><xs:maxLength value="80"/></xs:restriction>
+                                </xs:simpleType>
+                            </xs:element>
+                            <xs:element name="variant" type="xs:string" minOccurs="0" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Variant it started from</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Variante de départ</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Variante di partenza</osd:label></xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                            <xs:element name="baseVersion" type="xs:int" minOccurs="0" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Page version it started from</osd:label><osd:description>When the page has been saved since, the user is told that the reference page changed.</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Version de la page de départ</osd:label><osd:description>Si la page a été enregistrée depuis, l'utilisateur est prévenu que la page de référence a changé.</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Versione di partenza</osd:label></xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                            <xs:element name="body" minOccurs="0" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Page (JSON)</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Page (JSON)</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Pagina (JSON)</osd:label></xs:documentation>
+                                </xs:annotation>
+                                <xs:simpleType>
+                                    <xs:restriction base="osd:text"/>
+                                </xs:simpleType>
+                            </xs:element>
+                            <xs:element name="updatedOn" type="xs:dateTime" minOccurs="0" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Updated on</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Modifiée le</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Modificata il</osd:label></xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <!-- 1.31.0 home page: the announcements a user marked as read ("Got it"), so that they stay hidden for them -->
+                <xs:element name="HomePageRead" minOccurs="0" maxOccurs="unbounded">
+                    <xs:annotation>
+                        <xs:documentation xml:lang="en-US">
+                            <osd:label>Announcements read</osd:label>
+                            <osd:description>One row per user and announcement of a home page that the user marked as read. Deleting a row shows the announcement to that user again while it lasts.</osd:description>
+                        </xs:documentation>
+                        <xs:documentation xml:lang="fr-FR">
+                            <osd:label>Annonces lues</osd:label>
+                            <osd:description>Une ligne par utilisateur et annonce d'une page d'accueil que l'utilisateur a marquée comme lue. Supprimer une ligne lui réaffiche l'annonce tant qu'elle dure.</osd:description>
+                        </xs:documentation>
+                        <xs:documentation xml:lang="it-IT">
+                            <osd:label>Annunci letti</osd:label>
+                        </xs:documentation>
+                        <xs:appinfo>
+                            <osd:table>
+                                <primaryKeys>/user /page /announcement </primaryKeys>
+                                <defaultLabel>${./user} · ${./page} · ${./announcement}</defaultLabel>
+                            </osd:table>
+                        </xs:appinfo>
+                    </xs:annotation>
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="user" minOccurs="1" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>User</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Utilisateur</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Utente</osd:label></xs:documentation>
+                                </xs:annotation>
+                                <xs:simpleType>
+                                    <xs:restriction base="xs:string"><xs:maxLength value="200"/></xs:restriction>
+                                </xs:simpleType>
+                            </xs:element>
+                            <xs:element name="page" minOccurs="1" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Home page</osd:label><osd:description>Code of the home page (table HomePage).</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Page d'accueil</osd:label><osd:description>Code de la page d'accueil (table HomePage).</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Pagina iniziale</osd:label></xs:documentation>
+                                </xs:annotation>
+                                <xs:simpleType>
+                                    <xs:restriction base="xs:string"><xs:maxLength value="80"/></xs:restriction>
+                                </xs:simpleType>
+                            </xs:element>
+                            <xs:element name="announcement" minOccurs="1" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Announcement</osd:label><osd:description>Id of the announcement in the page.</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Annonce</osd:label><osd:description>Identifiant de l'annonce dans la page.</osd:description></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Annuncio</osd:label></xs:documentation>
+                                </xs:annotation>
+                                <xs:simpleType>
+                                    <xs:restriction base="xs:string"><xs:maxLength value="40"/></xs:restriction>
+                                </xs:simpleType>
+                            </xs:element>
+                            <xs:element name="readOn" type="xs:dateTime" minOccurs="0" maxOccurs="1">
+                                <xs:annotation>
+                                    <xs:documentation xml:lang="en-US"><osd:label>Read on</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="fr-FR"><osd:label>Lue le</osd:label></xs:documentation>
+                                    <xs:documentation xml:lang="it-IT"><osd:label>Letto il</osd:label></xs:documentation>
                                 </xs:annotation>
                             </xs:element>
                         </xs:sequence>

@@ -229,7 +229,7 @@ Every answer is EBX's own: the explorer keeps no copy of the data.
 - **Search text**: case-insensitive substring, as EBX compares (`osd:contains-case-insensitive`, `LOWER(…) LIKE`):
   accents count. A static enumeration and a small referenced table are also found by their labels.
 - **Text filters in SQL** are written `LOWER(t.field) LIKE '%text%'` on text fields, with no `CAST` and an `ESCAPE` clause
-  only when the text holds `%`, `_` or `\`: EBX's index then serves them (4 s against 0.1-0.4 s on 576,692 records).
+  only when the text holds `%`, `_` or `\`: EBX's index then serves them.
 - **At the same time**: the statements of one page (count, page of records, each facet, each value of a short list) are
   sent to EBX in parallel on the explorer's own pool (as many threads as cores, 8 at most, for the whole server), the
   user's session shared by the threads as Insight's profiling does. Answers are identical to one-after-another.
@@ -244,8 +244,7 @@ Every answer is EBX's own: the explorer keeps no copy of the data.
   - Cards (computed values and flags of the records shown) are always read fresh.
   - A user who sees every record of every table the explorer reads (EBX counts them with the user's session and
     without) shares answers with every other such user; anyone else keeps answers of their own. Users asking the same
-    question at the same moment wait for one computation. Measured on 576,692 records, 200 simultaneous users on the
-    same page: median 2.5-4 s with the answers kept, 4.7-11 s right after a change; 47-519 s without sharing.
+    question at the same moment wait for one computation.
 - **Two steps** (1.19.0): the page first asks the count, the records and the tiles, then the facets in a second request;
   facets whose box is collapsed are not counted until opened. EBX answers a page's requests one after the other: while one
   runs, the page sends nothing and keeps only the latest new request waiting (1.21.1); the server still drops a request

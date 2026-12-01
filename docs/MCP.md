@@ -26,7 +26,7 @@ Client configuration (Claude Code, `~/.claude.json` or `.mcp.json`):
 
 | Tool | Writes | What it does |
 |---|---|---|
-| `layout_help` | | the workflow; `topic: forms` / `explorers` returns the full formats ([LAYOUT-FORMAT.md](LAYOUT-FORMAT.md), [EXPLORER-FORMAT.md](EXPLORER-FORMAT.md)) |
+| `layout_help` | | the workflow; `topic: forms` / `explorers` / `homepages` returns the full formats ([LAYOUT-FORMAT.md](LAYOUT-FORMAT.md), [EXPLORER-FORMAT.md](EXPLORER-FORMAT.md), [HOME-PAGE.md](HOME-PAGE.md)) |
 | `layout_describe_table` | | fields (path, label, type, group, enumeration values, foreign key target), groups, associations with their table and fields, the dataset's tables, locales, registered components, published workflows, the stored form and the table's explorers, whether the model declares the designed form; Match and Merge's technical nodes flagged |
 | `layout_get` | | the stored record form layout, version, who saved it |
 | `layout_starter` | | the designer's starting layout (one panel per group, one tab per association), technical associations left out |
@@ -35,6 +35,10 @@ Client configuration (Claude Code, `~/.claude.json` or `.mcp.json`):
 | `explorer_list`, `explorer_get` | | the explorers (all, or a table's), one explorer's JSON |
 | `explorer_validate` | | every path, computed value, facet, flag, tile, sort, group, card part and action, and whether EBX can evaluate each filter (`ExplorerCheck`) |
 | `explorer_put` | yes | checks, then creates or replaces an explorer; `label`, `active`, `expected_version`, `dry_run`; answers its id and address |
+| `homepage_list`, `homepage_get` | | the home pages (1.31.0: version, variants, announcements and their state, address, the server's time zone), one page's JSON |
+| `homepage_validate` | | rows and blocks, components, variants, announcements, and the dataspace, dataset, table, fields and filter each data block or EBX item names |
+| `homepage_put` | yes | checks, then creates or replaces a home page; `label`, `editors`, `is_default`, `expected_version`, `dry_run` |
+| `homepage_announce`, `homepage_unannounce` | yes | adds, replaces (same `id`) or removes an announcement on one page or on every page (`code: "*"`); every page is checked before the first write |
 
 Every answer is a JSON object (`structuredContent`); a refused call carries `error` and `code` (`FORBIDDEN`, `NOT_FOUND`,
 `MISSING_ARGUMENT`, `INVALID_JSON`, `INVALID`, `VERSION_CONFLICT`, `WRONG_TABLE`) and `isError: true`.

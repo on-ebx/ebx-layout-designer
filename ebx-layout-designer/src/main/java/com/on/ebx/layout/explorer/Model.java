@@ -301,8 +301,7 @@ public final class Model
 
 	/**
 	 * A condition on the record's metadataset row in SQL. On the explorer's table ({@code t}) the row is JOINed once
-	 * ({@code LEFT JOIN … rmd}, added by the engine: 1.3 s against 4.5 s for the sub-query on 576,692 records, editor's
-	 * measure); a record without a row does not hold the condition. Elsewhere (a linked table), a set of keys.
+	 * ({@code LEFT JOIN … rmd}, added by the engine); a record without a row does not hold the condition. Elsewhere (a linked table), a set of keys.
 	 */
 	String metadataSql(final java.util.function.Function<String, String> pCondition)
 	{
@@ -456,7 +455,7 @@ public final class Model
 			{
 				return any;
 			}
-			// written CASE WHEN EXISTS: a COALESCE of two sub-queries is refused by the 6.3 RC optimizer once grouped
+			// written CASE WHEN EXISTS: a COALESCE of two sub-queries is refused by the optimizer once grouped
 			return "CASE WHEN EXISTS (SELECT 1 FROM " + Model.quote(link[0]) + " " + a + linkA + preferA + ") THEN (SELECT MIN(" + String.format(value, b)
 				+ ") FROM " + Model.quote(link[0]) + " " + b + linkB + preferB + ") ELSE " + any + " END";
 		}
@@ -1118,7 +1117,7 @@ public final class Model
 	/**
 	 * An OR in which a member holds a sub-query is written as {@code t."$pk" IN (<branch> UNION <branch> …)}, each branch
 	 * selecting the keys of the records one member holds. The plain {@code (IN (SELECT …)) OR LIKE …} is evaluated record by
-	 * record by EBX (17 minutes on one core measured 2026-10-16, no way to cancel it). A member reading the joined
+	 * record by EBX (no way to cancel it). A member reading the joined
 	 * metadataset row ({@code rmd}) cannot be a branch: the result is null, "EBX cannot evaluate it" (the check refuses it, the page leaves it out).
 	 */
 	static Pred or(final List<Pred> pParts, final String pT, final String pFrom)

@@ -35,3 +35,10 @@ java -Dlayout.root="$root" -cp "$work:$mcp" com.on.ebx.layout.designer.DesignerS
 # what keeps a hostile value from becoming markup, script or a query (1.23.3)
 javac -nowarn -cp "$mcp" -d "$work" "$root/ebx-layout-designer/src/test/java/com/on/ebx/layout/explorer/EscapingTest.java"
 java -Dlayout.root="$root" -cp "$work:$mcp" com.on.ebx.layout.explorer.EscapingTest
+# home pages (1.31.0): the version a user gets, who may post, the short cache of the data, permissions kept in the sources
+javac -nowarn -cp "$mcp" -d "$work" "$root/ebx-layout-designer/src/test/java/com/on/ebx/layout/designer/HomePageTest.java"
+java -Dlayout.root="$root" -cp "$work:$mcp" com.on.ebx.layout.designer.HomePageTest
+javac -nowarn -cp "$mcp" -d "$work" "$root/ebx-layout-designer/src/test/java/com/on/ebx/layout/designer/HomePageTasksTest.java"
+java -Dlayout.root="$root" -cp "$work:$mcp" com.on.ebx.layout.designer.HomePageTasksTest
+javac -nowarn -cp "$mcp" -d "$work" "$root/ebx-layout-designer/src/test/java/com/on/ebx/layout/designer/HomePageBlocksTest.java"
+java -Dlayout.root="$root" -cp "$work:$mcp" com.on.ebx.layout.designer.HomePageBlocksTest

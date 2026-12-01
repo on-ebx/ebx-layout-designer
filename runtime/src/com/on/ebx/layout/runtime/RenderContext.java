@@ -205,7 +205,7 @@ final class RenderContext
 
 	/**
 	 * Opens the association with the user's session on the request, so that EBX itself leaves out the records they may not
-	 * see (CLAUDE.md §9, {@code Request.setSession}): no permission is asked row by row. When the request cannot be rerun
+	 * see ({@code Request.setSession}): no permission is asked row by row. When the request cannot be rerun
 	 * with the session, the unfiltered result is returned and the caller tests each row ({@link Access#canSee}).
 	 */
 	private Opened open(final SchemaNode pAssociation)
