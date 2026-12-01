@@ -224,8 +224,7 @@ tient pas compte de la casse, les deux conditions doivent être vraies, et la se
 une valeur posée pendant qu'elle est ouverte compte à l'affichage suivant. Le canevas étiquette l'élément avec sa condition.
 
 Cela arrange l'affichage et ne protège rien. Le composant web d'EBX accepte un paramètre `trackingInfo` dans son adresse :
-un utilisateur peut peut-être choisir le tracking info qu'une condition compare (non mesuré : à considérer comme
-possible). Pour une condition qui doit tenir, préférez une **variable de session**, et réservez à EBX (permissions) ce
+un utilisateur peut peut-être choisir le tracking info qu'une condition compare. Pour une condition qui doit tenir, préférez une **variable de session**, et réservez à EBX (permissions) ce
 qui doit vraiment être refusé. Un bouton de workflow est re-testé au lancement (sa condition sur la fiche, sur les
 workflows et sur la session) : s'il ne tient plus, rien n'est lancé et l'utilisateur en est prévenu. Après un lancement, la
 première tâche s'ouvre si elle est prête dans la seconde environ ; sinon l'utilisateur va dans sa boîte de réception, où
@@ -306,8 +305,7 @@ Depuis la 1.27.0 :
 - `title(bloc, locale)` donne au panneau un titre par défaut quand la mise en page n'en pose pas.
 
 Exemple complet : le module `ebx-effective-dated`, dont les composants `dated.asOfTree`, `dated.stateTimeline` et
-`dated.delta` étaient des blocs du designer (`asOfTree`, `stateTimeline`, `delta`) jusqu'à la 1.26.0. Le module s'est
-d'abord appelé `ebx-rosa`, avec des noms `rosa.*` que le message de `layout_validate` cite encore.
+`dated.delta` étaient des blocs du designer (`asOfTree`, `stateTimeline`, `delta`) jusqu'à la 1.26.0.
 
 ## 10. Limites
 
@@ -323,7 +321,6 @@ d'abord appelé `ebx-rosa`, avec des noms `rosa.*` que le message de `layout_val
 - Une **condition** impossible à évaluer (un XPath faux) laisse le bloc affiché et écrit un avertissement dans
   `kernel.log`.
 - Une mise en page par table et par modèle : tous les datasets du modèle la partagent.
-- Vu tourner sur EBX 6.2.3-hf-1 et 6.3.0 (de la rc2 à la GP), avec les langues en-US, fr-FR et it-IT.
 
 ## 11. Les explorateurs
 
@@ -379,3 +376,28 @@ fiche).
 
 Le format est décrit dans [EXPLORER-FORMAT.md](EXPLORER-FORMAT.md) (en anglais).
 
+## 12. Les pages d'accueil (1.31.0)
+
+Une page d'accueil se compose par glisser-déposer, avec le même atelier que la fiche : palette de composants, page,
+réglages. Mettez le service **Page d'accueil** (`ebx-layout-designer@HomePage`) dans le menu d'une perspective, avec le
+paramètre `hpPage` = le code de la page (vide : la page par défaut). Les administrateurs et les rôles éditeurs de la
+page la modifient sur place avec **Modifier la page**.
+
+- **Composants** : bannière (avec logo), chiffres clés, actualités, titre, texte, encadré, séparateur, espace, image,
+  galerie de photos, carrousel, vidéo, contenu externe, tuiles de raccourcis, boutons, liste de liens ; et les données
+  EBX, lues avec les droits de l'utilisateur : *Enregistrements d'une table* (filtre, vue publiée ou colonnes choisies)
+  et *Indicateurs qualité* (complétude, conformité, répartition) ; *Mes tâches* (les tâches de workflow qui attendent
+  l'utilisateur, prises par lui ou proposées à ses rôles, en retard en tête, un clic ouvre la tâche) ; *Démarrer une
+  demande* (lance un workflow, sa première tâche s'ouvre quand elle revient à l'utilisateur) ; *Activité récente* ;
+  *Échéances* ; *Graphique* (par valeur ou par mois) ; *Doublons à décider* (Match and Merge) ; *Carte des fiches* ;
+  *Recherche* (un explorateur de la table ouvert sur le texte saisi) ; et les blocs que d'autres modules enregistrent
+  (*Autres modules*). Après un changement de source, **Actualiser les données**.
+- **Variantes** : comme pour la fiche, une page a une version standard et des variantes données à des rôles, par ordre
+  de priorité. Chacun reçoit la première variante dont il a un rôle : une page s'attribue à un rôle sans que
+  l'utilisateur ait rien à construire. *Variante* dans la barre du haut, *+ Nouvelle variante (copie)*, *Voir en tant
+  que* et la liste « Qui reçoit quelle page » dans les réglages de la page.
+- **Page personnelle** : si la page le permet (*Les utilisateurs peuvent personnaliser leur page*), chacun peut, avec
+  *Personnaliser ma page*, partir de la version qu'il reçoit et enregistrer la sienne ; *Revenir à la page de
+  référence* l'abandonne.
+
+Le détail des composants et le format sont décrits dans [HOME-PAGE.md](HOME-PAGE.md).

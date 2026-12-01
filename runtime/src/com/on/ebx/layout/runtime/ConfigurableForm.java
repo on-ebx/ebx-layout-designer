@@ -66,7 +66,7 @@ public class ConfigurableForm extends UIForm
 		ConfigurableForm.slow("form built", pContext.getCurrentTable().getTablePath().format(), t0);
 	}
 
-	/** DEBUG line for a step of a display that took more than 200 ms (audit §5: what the product owner reads to measure the render cost). */
+	/** DEBUG line for a step of a display that took more than 200 ms: the line to read to measure the render cost. */
 	static void slow(final String pWhat, final String pWhere, final long pStart)
 	{
 		final long ms = System.currentTimeMillis() - pStart;

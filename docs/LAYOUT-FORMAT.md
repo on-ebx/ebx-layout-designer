@@ -200,12 +200,11 @@ Tones (`color.map`, `colors`): `ok` (green), `warn` (orange), `bad` (red), `acce
 
 ## Blocks moved out in 1.27.0
 
-`asOfTree`, `stateTimeline` and `delta` (1.24.0-1.26.0, for effective-dated models) were written for one project and
+`asOfTree`, `stateTimeline` and `delta` (1.24.0-1.26.0, for effective-dated models)
 left the Layout Designer in 1.27.0. They are now registered components of the module `ebx-effective-dated`, with the
 same keys and the same rendering: `{"type": "custom", "cls": "dated.asOfTree", …}`, `dated.stateTimeline`,
 `dated.delta`. A layout that still names the old types shows them as unknown blocks, and `layout_validate` says which
-component replaces each; its message still quotes the names the module first had (`ebx-rosa`, `rosa.*`): read
-`dated.*`. Their keys are documented with the module, which also converts stored layouts from the old names.
+component replaces each. Their keys are documented with the module, which also converts stored layouts from the old names.
 
 ## Display widgets of a field (1.4.0)
 
@@ -393,8 +392,7 @@ the user who opens the form: its tracking information (`Session.getTrackingInfo(
 **A session condition arranges the display, it protects nothing.** The tracking information is not only set by the
 server side (a task, a trigger, a service): EBX's web component accepts a `trackingInfo` parameter in its address
 (`UIHttpManagerComponent.setTrackingInfo`, public API), so a user may be able to choose the text a `trackingInfo`
-condition compares. (That this parameter reaches `Session.getTrackingInfo()` inside the form has not been measured yet:
-treat it as possible.) A session attribute (`attribute`) cannot be typed in an address, so prefer it for a condition that
+condition compares. A session attribute (`attribute`) cannot be typed in an address, so prefer it for a condition that
 must hold. What must really be refused belongs to EBX permissions, not to a display condition; since 1.23.1 a workflow
 button does re-test its `session` condition when it is launched, which narrows but does not remove this limit.
 

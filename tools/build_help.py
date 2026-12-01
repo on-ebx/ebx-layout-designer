@@ -23,6 +23,7 @@ PAGES = [
     ('docs/INSTALL.md', 'install.html', 'en', 'Installation'),
     ('docs/LAYOUT-FORMAT.md', 'layout-format.html', 'en', 'Layout format'),
     ('docs/EXPLORER-FORMAT.md', 'explorer-format.html', 'en', 'Explorer format'),
+    ('docs/HOME-PAGE.md', 'home-page.html', 'en', 'Home pages'),
     ('RELEASE-NOTES.md', 'release-notes.html', 'en', 'Release notes'),
 ]
 LINKS = {os.path.basename(source): page for source, page, _, _ in PAGES}

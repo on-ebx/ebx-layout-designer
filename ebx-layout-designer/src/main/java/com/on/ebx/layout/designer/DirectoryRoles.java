@@ -98,6 +98,25 @@ final class DirectoryRoles
 		return out;
 	}
 
+	/** The role names of the directory (case ignored), or null when the directory has no role table (LDAP, SSO). */
+	static java.util.Set<String> names(final Repository pRepository)
+	{
+		final Adaptation dataset = pRepository == null ? null : DirectoryRoles.dataset(pRepository);
+		if (dataset == null)
+		{
+			return null;
+		}
+		final java.util.Set<String> out = new java.util.TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+		DirectoryRoles.scan(dataset, DirectoryRoles.ROLES, r -> {
+			final String name = r.getString(Path.parse("./name"));
+			if (name != null && !name.isEmpty())
+			{
+				out.add(name);
+			}
+		});
+		return out;
+	}
+
 	private static Adaptation dataset(final Repository pRepository)
 	{
 		try

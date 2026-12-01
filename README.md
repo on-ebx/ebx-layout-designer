@@ -1,8 +1,5 @@
 # Layout Designer for ON EBX
 
-> This repository is published from ON EBX's development repository. A change made here is overwritten by the next
-> publication: report issues and propose changes to ON EBX.
-
 Lay out the record form of any EBX table by drag and drop: tabs, one- or two-column rows, panels of native field
 rows, association grids, a readable validation report, an identity band, key figures, a map, the group structure, the
 Match and Merge state. Every text you type is stored in each locale of the instance. A saved layout shows at the next
@@ -92,6 +89,15 @@ links (1.20.0); an "in force on" date for tables of effective-dated states (1.25
 record opened from a card, and an **Actions** menu of table services such as the CSV export, each shown only to the
 users EBX lets run it (1.29.0).
 
+## Home pages (1.31.0)
+
+The service *Home page*, put in a perspective's menu, shows a page built by drag and drop from a catalogue of
+components: banner with a logo, key figures, news, texts, images, photo gallery, carousel, video, external content,
+shortcut tiles, links, and EBX data read with the user's rights (records of a table with a filter or a published view,
+data quality indicators, record counts). Variants per role give each role its page with nothing to build; a page can let
+each user make their own. Guide and format: [docs/HOME-PAGE.md](docs/HOME-PAGE.md); an example:
+[docs/examples/home-page-assets.json](docs/examples/home-page-assets.json).
+
 ## MCP server (1.21.0)
 
 `POST /ebx-layout-designer/rest/mcp` lets an agent describe a table, start, check and save its record form layout and its
@@ -107,6 +113,7 @@ Since 1.27.0 (prototype), a host supporting MCP Apps draws a preview of the form
 | [docs/USER-GUIDE.md](docs/USER-GUIDE.md), [docs/USER-GUIDE.fr.md](docs/USER-GUIDE.fr.md) | administrators who design forms; limitations |
 | [docs/LAYOUT-FORMAT.md](docs/LAYOUT-FORMAT.md) | the JSON a layout is saved as |
 | [docs/EXPLORER-FORMAT.md](docs/EXPLORER-FORMAT.md) | the JSON an explorer is saved as |
+| [docs/HOME-PAGE.md](docs/HOME-PAGE.md) | home pages: the service, the builder, components, variants, personal pages, the JSON |
 | [docs/MCP.md](docs/MCP.md) | the MCP server: tools, checks, client configuration |
 | [RELEASE-NOTES.md](RELEASE-NOTES.md) | what each version brings |
 
@@ -132,18 +139,6 @@ release. No FastTrack or toolbox class is used.
 ## Status
 
 The current version is in [VERSION](VERSION); [RELEASE-NOTES.md](RELEASE-NOTES.md) says what each one brings, and the
-packaged releases (war, runtime jar, documentation) are on the repository's *Releases* page. Seen running on EBX
-6.2.3-hf-1 and 6.3.0 (rc2 to GP).
-
-First release (1.0.0, 2026-10-07), seen running on FT 6.3 RC (EBX 6.3.0-rc2):
-
-- **Companies** (module model, 73 fields, 11 associations): designed, declared in `Companies.xsd` by the designer,
-  drawn by `ConfigurableForm` after one restart: tabs with counts, band, key figures, native widgets and grids, map,
-  Match and Merge state; validation messages located and "Go to field" opening another tab.
-- **B2C customers** (DMA model `B2CCustomers`: Customer, Order, Interaction; declared with `set_form_layout`): layout
-  composed by drag and drop, three tabs with counts ("Orders (5)"), native order grid, interaction cards, an error, a
-  warning and an information shown in the validation block, the information located on *Points* with "Go to field".
-- The *Record form layouts* page in the MultiDomain perspective (*Configuration*): EBX's dataspace and dataset
-  selectors, table list following the dataset, the designer opened inside the perspective.
+packaged releases (war, runtime jar, documentation) are on the repository's *Releases* page.
 
 Limitations: [docs/USER-GUIDE.md](docs/USER-GUIDE.md#10-limitations).

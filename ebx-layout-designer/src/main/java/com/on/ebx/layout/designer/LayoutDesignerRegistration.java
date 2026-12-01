@@ -8,7 +8,7 @@ import com.orchestranetworks.module.ModuleServiceRegistrationContext;
 import com.orchestranetworks.service.LoggingCategory;
 import com.orchestranetworks.service.OperationException;
 
-/** Registers the module: its dataset at repository startup, the "Design the record form", "Record form layouts", "About", "Arrange my form", "Explorer" and "Design the explorer" services. */
+/** Registers the module: its dataset at repository startup, the "Design the record form", "Record form layouts", "About", "Arrange my form", "Explorer", "Design the explorer" and "Home page" services. */
 @WebListener
 public final class LayoutDesignerRegistration extends ModuleRegistrationListener
 {
@@ -24,7 +24,7 @@ public final class LayoutDesignerRegistration extends ModuleRegistrationListener
 	}
 
 	/**
-	 * Stops the explorer's thread pool (L2-18). Called after the web application is stopped: no class that was not loaded
+	 * Stops the explorer's thread pool (L2-18) and the home pages' one. Called after the web application is stopped: no class that was not loaded
 	 * yet may be needed here (no lambda, no anonymous class), and a class that cannot load means the pool never started.
 	 */
 	@Override
@@ -37,6 +37,15 @@ public final class LayoutDesignerRegistration extends ModuleRegistrationListener
 		catch (final LinkageError ex)
 		{
 			// the explorer was never used in this run, or its class loader is already stopped: there is no pool to stop
+			ex.getClass();
+		}
+		try
+		{
+			HomePagePool.shutdown();
+		}
+		catch (final LinkageError ex)
+		{
+			// no home page was drawn in this run: there is no pool to stop
 			ex.getClass();
 		}
 		super.handleRepositoryShutdown();
@@ -62,5 +71,6 @@ public final class LayoutDesignerRegistration extends ModuleRegistrationListener
 		pContext.registerUserService(new ActionServiceDeclaration(pContext.getModuleName()));
 		pContext.registerUserService(new ExplorerServiceDeclaration(pContext.getModuleName()));
 		pContext.registerUserService(new ExplorerDesignerServiceDeclaration(pContext.getModuleName()));
+		pContext.registerUserService(new HomePageServiceDeclaration(pContext.getModuleName()));
 	}
 }

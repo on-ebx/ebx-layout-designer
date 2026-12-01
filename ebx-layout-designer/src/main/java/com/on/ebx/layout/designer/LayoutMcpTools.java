@@ -46,8 +46,9 @@ final class LayoutMcpTools
 {
 	static final String SERVER_NAME = "ebx-layout-designer";
 	static final String SERVER_DESCRIPTION = "ON EBX Layout Designer: read a table as the designer sees it (fields, groups, associations, locales, "
-		+ "registered components, published workflows), then start, check and save its record form layout or its explorers (faceted search pages). "
-		+ "A layout or explorer is saved only when its check finds no error. Administrators only, like the designer pages.";
+		+ "registered components, published workflows), then start, check and save its record form layout or its explorers (faceted search pages); "
+		+ "list, check and save the home pages and post announcements on them. Nothing is saved when its check finds an error. Administrators only, "
+		+ "like the designer pages.";
 
 	/** One input of a tool. */
 	static final class Param
@@ -92,8 +93,8 @@ final class LayoutMcpTools
 	static final List<Tool> CATALOG = Arrays.asList(
 		new Tool("layout_help", "Guide", true,
 			"How to use this server, and the full JSON formats. Call it first. topic: omit for the workflow, 'forms' for the record form format "
-				+ "(ebx-form-layout/1), 'explorers' for the explorer format.",
-			new Param("topic", "string", "'forms' or 'explorers'; omit for the overview.", false)),
+				+ "(ebx-form-layout/1), 'explorers' for the explorer format, 'homepages' for the home page format and its announcements.",
+			new Param("topic", "string", "'forms', 'explorers' or 'homepages'; omit for the overview.", false)),
 		new Tool("layout_describe_table", "Describe a table", true,
 			"Everything a layout or explorer may refer to: the table's fields (path, label, type, group, enumeration values, foreign key target), "
 				+ "groups, associations (with their table and fields), the dataset's other tables, the instance locales, registered components, "
@@ -135,12 +136,50 @@ final class LayoutMcpTools
 			new Param("label", "string", "Name shown in the designer (default: the JSON's title, else the table's label).", false),
 			new Param("active", "boolean", "false turns the explorer off.", false),
 			new Param("expected_version", "integer", "The version read before editing. Omit to overwrite.", false),
+			new Param("dry_run", "boolean", "true: check only, write nothing.", false)),
+		new Tool("homepage_list", "List home pages", true,
+			"The home pages (service ebx-layout-designer@HomePage): code, label, default page or not, editors, version, who saved it and when, "
+				+ "variants by role, whether users may personalise it, its announcements (id, level, title, from, until, state scheduled|active|ended) "
+				+ "and the address that opens it. Also the server's time zone, in which announcement dates are read."),
+		new Tool("homepage_get", "Read a home page", true,
+			"One home page: the summary of homepage_list plus the page JSON itself (page). Read it before editing, then send it back with homepage_put "
+				+ "and expected_version = version. Answers found: false for an unknown code.", new Param("code", "string", "The page code (homepage_list). Letters, digits, - _ . (80 at most).", true)),
+		new Tool("homepage_validate", "Check a home page", true,
+			"Checks a page JSON without saving: rows and blocks, component types, the data each records/quality block or EBX item names "
+				+ "(dataspace, dataset, table, fields, and whether EBX can evaluate its filter), variants, announcements. Answers valid, errors[], warnings[]. "
+				+ "Format: layout_help topic 'homepages'.",
+			new Param("page", "object", "The page JSON (as homepage_get gives it), as an object or a JSON string.", true)),
+		new Tool("homepage_put", "Save a home page", false,
+			"Checks then saves a home page: creates it (unknown code) or replaces its JSON (version + 1). Refused when the check finds an error, or "
+				+ "when expected_version differs from the stored version. Users' personal pages are not changed: they are told the reference page changed.",
+			new Param("code", "string", "The page code (homepage_list). Letters, digits, - _ . (80 at most).", true), new Param("page", "object", "The page JSON, as an object or a JSON string.", true),
+			new Param("expected_version", "integer", "The version read before editing; 0 when creating. Omit to overwrite.", false),
+			new Param("label", "string", "Name of the page (default on creation: the code; unchanged otherwise).", false),
+			new Param("editors", "string", "Roles that may edit it, one per line or separated by commas (unchanged when omitted).", false),
+			new Param("is_default", "boolean", "true: the page opened when the perspective action names none (only one page is the default).", false),
+			new Param("dry_run", "boolean", "true: check only, write nothing.", false)),
+		new Tool("homepage_announce", "Add or replace an announcement", false,
+			"Adds an announcement to one page or to every page (code \"*\"), or replaces the one with the same id. It shows at the top of every version "
+				+ "of the page, variants and users' personal pages included, between from and until, for the roles given (everyone when none), "
+				+ "until the user clicks \"Got it\" when dismiss is true. Dates 'yyyy-MM-dd' or 'yyyy-MM-ddTHH:mm' in the server's time zone (homepage_list); "
+				+ "an 'until' without a time means the end of that day. Every page is checked first: nothing is written when one would be refused.",
+			new Param("code", "string", "The page code, or \"*\" for every page.", true),
+			new Param("announcement", "object", "{id?, level 'info'|'warn'|'alert' (default info), head (title), text (Markdown), from?, until?, roles? [role names as the directory has them, 'administrator' for administrators; none = everyone], "
+				+ "dismiss? (default true)}. head and text: a plain text (used for every language) or {\"en-US\": ..., \"fr-FR\": ...}. "
+				+ "Omit id to create one; give an existing id to replace it.", true),
+			new Param("expected_version", "integer", "With a single page: the version read before. Omit to overwrite.", false),
+			new Param("dry_run", "boolean", "true: check only, write nothing.", false)),
+		new Tool("homepage_unannounce", "Withdraw an announcement", false,
+			"Removes the announcement id from one page or from every page (code \"*\"). Answers the pages changed; removed 0 and code NOT_FOUND when "
+				+ "no page had it. Who had read it stays recorded; an announcement given the same id again shows again only to those who had not.",
+			new Param("code", "string", "The page code, or \"*\" for every page.", true),
+			new Param("id", "string", "The announcement id (homepage_get or homepage_list).", true),
 			new Param("dry_run", "boolean", "true: check only, write nothing.", false)));
 
 	/**
 	 * Block types of ebx-form-layout/1 (LAYOUT-FORMAT.md). An unknown one is a warning: a newer runtime may know it. The
-	 * blocks of effective-dated models (asOfTree, stateTimeline, delta, 1.24.0-1.26.0) are components of the ROSA module
-	 * since 1.27.0.
+	 * blocks of effective-dated models (asOfTree, stateTimeline, delta, 1.24.0-1.26.0) are components of the module
+	 * ebx-effective-dated since 1.27.0.
 	 */
 	static final Set<String> BLOCK_TYPES = new HashSet<String>(Arrays.asList("panel", "hero", "facts", "validation", "grid", "map", "tree", "hours",
 		"duplicates", "note", "custom", "timeline", "history", "completeness", "stepper", "checklist", "chart", "aggregates", "pivot", "linked",
@@ -244,6 +283,23 @@ final class LayoutMcpTools
 				return this.explorerPut(this.target(a), LayoutMcpTools.document(a, "explorer"), LayoutMcpTools.optInt(a, "id"), a.path("label").asText(""),
 					a.has("active") && !a.get("active").isNull() ? Boolean.valueOf(a.get("active").asBoolean()) : null, LayoutMcpTools.optInt(a, "expected_version"),
 					a.path("dry_run").asBoolean(false));
+			case "homepage_list":
+				return this.homePages().list();
+			case "homepage_get":
+				return this.homePages().get(LayoutMcpTools.required(a, "code"));
+			case "homepage_validate":
+				return this.homePages().validate(LayoutMcpTools.document(a, "page"));
+			case "homepage_put":
+				return this.homePages().put(LayoutMcpTools.required(a, "code"), LayoutMcpTools.document(a, "page"), LayoutMcpTools.optInt(a, "expected_version"),
+					a.has("label") && !a.get("label").isNull() ? a.get("label").asText() : null,
+					a.has("editors") && !a.get("editors").isNull() ? a.get("editors").asText() : null,
+					a.has("is_default") && !a.get("is_default").isNull() ? Boolean.valueOf(a.get("is_default").asBoolean()) : null,
+					a.path("dry_run").asBoolean(false));
+			case "homepage_announce":
+				return this.homePages().announce(LayoutMcpTools.required(a, "code"), LayoutMcpTools.document(a, "announcement"),
+					LayoutMcpTools.optInt(a, "expected_version"), a.path("dry_run").asBoolean(false));
+			case "homepage_unannounce":
+				return this.homePages().unannounce(LayoutMcpTools.required(a, "code"), a.path("id").asText(""), a.path("dry_run").asBoolean(false));
 			default:
 				return LayoutMcpTools.fail("UNKNOWN_TOOL", "Unknown tool: " + pName);
 			}
@@ -264,9 +320,9 @@ final class LayoutMcpTools
 	private ObjectNode help(final String pTopic)
 	{
 		final ObjectNode out = LayoutMcpTools.JSON.createObjectNode();
-		if ("forms".equals(pTopic) || "explorers".equals(pTopic))
+		if ("forms".equals(pTopic) || "explorers".equals(pTopic) || "homepages".equals(pTopic))
 		{
-			final String file = "forms".equals(pTopic) ? "LAYOUT-FORMAT.md" : "EXPLORER-FORMAT.md";
+			final String file = "forms".equals(pTopic) ? "LAYOUT-FORMAT.md" : "explorers".equals(pTopic) ? "EXPLORER-FORMAT.md" : "HOME-PAGE.md";
 			out.put("topic", pTopic);
 			out.put("markdown", LayoutMcpTools.resource("mcp/" + file));
 			return out;
@@ -661,7 +717,7 @@ final class LayoutMcpTools
 			if (!LayoutMcpTools.BLOCK_TYPES.contains(type))
 			{
 				pOut.add(new Finding(false, where, "asOfTree".equals(type) || "stateTimeline".equals(type) || "delta".equals(type)
-					? "Block type \"" + type + "\" left the Layout Designer in 1.27.0: it is the component {\"type\": \"custom\", \"cls\": \"rosa." + type + "\"} of the ROSA module (same settings)."
+					? "Block type \"" + type + "\" left the Layout Designer in 1.27.0: it is the component {\"type\": \"custom\", \"cls\": \"dated." + type + "\"} of the module ebx-effective-dated (same settings)."
 					: "Unknown block type \"" + type + "\" for this runtime: it would not be drawn."));
 			}
 			if ("panel".equals(type))
@@ -948,7 +1004,7 @@ final class LayoutMcpTools
 	}
 
 	/** An object argument, also accepted as a JSON string (some clients stringify nested objects). */
-	private static JsonNode document(final JsonNode pArgs, final String pName) throws Refusal
+	static JsonNode document(final JsonNode pArgs, final String pName) throws Refusal
 	{
 		final JsonNode v = pArgs.get(pName);
 		if (v == null || v.isNull())
@@ -974,7 +1030,22 @@ final class LayoutMcpTools
 		return v;
 	}
 
-	private static Integer optInt(final JsonNode pArgs, final String pName)
+	static String required(final JsonNode pArgs, final String pName) throws Refusal
+	{
+		final String v = pArgs.path(pName).asText("").trim();
+		if (v.isEmpty())
+		{
+			throw new Refusal("MISSING_ARGUMENT", pName + " is required.");
+		}
+		return v;
+	}
+
+	private HomePageMcp homePages()
+	{
+		return new HomePageMcp(this.session, this.repository, this.locale, this.serverBase);
+	}
+
+	static Integer optInt(final JsonNode pArgs, final String pName)
 	{
 		final JsonNode v = pArgs.get(pName);
 		return v == null || v.isNull() || v.asText("").isEmpty() ? null : Integer.valueOf(v.asInt());
@@ -992,7 +1063,7 @@ final class LayoutMcpTools
 		return false;
 	}
 
-	private static void report(final ObjectNode pOut, final List<Finding> pFindings)
+	static void report(final ObjectNode pOut, final List<Finding> pFindings)
 	{
 		pOut.put("valid", !LayoutMcpTools.hasError(pFindings));
 		final ArrayNode errors = pOut.putArray("errors");
@@ -1003,7 +1074,7 @@ final class LayoutMcpTools
 		}
 	}
 
-	private static ObjectNode refused(final ObjectNode pOut, final String pCode, final String pMessage)
+	static ObjectNode refused(final ObjectNode pOut, final String pCode, final String pMessage)
 	{
 		pOut.put("saved", false);
 		pOut.put("code", pCode);

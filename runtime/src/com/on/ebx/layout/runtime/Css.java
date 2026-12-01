@@ -93,7 +93,7 @@ final class Css
 		+ ".ldf-flash,.ldf-flash td{animation:ldfflash 1.8s ease-out}"
 		+ "@media (prefers-reduced-motion: reduce){.ldf-flash,.ldf-flash td{animation:none;background:#F1E8FF}}"
 		+ "@media (max-width:700px){.ldf-vi{grid-template-columns:22px minmax(0,1fr)}.ldf-va{grid-column:2;justify-content:flex-start}.ldf-ro{grid-template-columns:minmax(0,1fr)}}"
-		// opening hours block (look validated on the PointOfSale form, 2026-10-07)
+		// opening hours block
 		+ ".ldf-oh-now{display:flex;align-items:center;gap:8px;margin:2px 0 10px;font-size:12.5px;color:#6B6575;flex-wrap:wrap}"
 		+ ".ldf-oh-dot{width:8px;height:8px;border-radius:50%;background:#B9B3C2;display:inline-block}"
 		+ ".ldf-oh-now.ldf-oh-on .ldf-oh-dot{background:#0B7A4B}.ldf-oh-now b{color:#07073C}"
