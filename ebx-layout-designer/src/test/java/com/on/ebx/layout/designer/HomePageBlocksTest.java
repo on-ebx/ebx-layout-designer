@@ -63,6 +63,20 @@ public final class HomePageBlocksTest
 				&& HomePageBlocks.coordinate(Integer.valueOf(95), 90) == null && HomePageBlocks.coordinate("north", 90) == null && HomePageBlocks.coordinate(null, 90) == null);
 		HomePageBlocksTest.check("suspects: the metadata dataset of a matched table",
 			"Suppliers_Supplier_MDS".equals(HomePageBlocks.metadataDataset("Suppliers", "/root/Supplier")));
+		final java.util.Set<String> v63 = new java.util.HashSet<String>(java.util.Arrays.asList("/root/Suspected", "/root/MatchingResult", "/root/RecordMetadata"));
+		final java.util.Set<String> v62 = new java.util.HashSet<String>(java.util.Arrays.asList("/root/MatchingResult", "/root/RecordMetadata"));
+		HomePageBlocksTest.check("suspects: Suspected on 6.3 (every row), MatchingResult with lastResult = 1 before, none without either",
+			"/root/Suspected".equals(HomePageBlocks.suspectTable(v63::contains)) && HomePageBlocks.suspectPredicate("/root/Suspected") == null
+				&& "/root/MatchingResult".equals(HomePageBlocks.suspectTable(v62::contains))
+				&& "./lastResult = 1".equals(HomePageBlocks.suspectPredicate("/root/MatchingResult"))
+				&& HomePageBlocks.suspectTable(p -> false) == null);
+		final com.fasterxml.jackson.databind.JsonNode tiles = HomePageBlocks.explorerTiles(HomePageBlocksTest.JSON.readTree(
+			"{\"variants\":[{\"layout\":{\"tiles\":[{\"id\":\"all\",\"label\":{\"en-US\":\"companies\",\"fr-FR\":\"soci\u00e9t\u00e9s\"}},"
+				+ "{\"id\":\"suspect\",\"label\":{\"en-US\":\"duplicate suspects\"}},{\"id\":\"x\"}]}},"
+				+ "{\"layout\":{\"tiles\":[{\"id\":\"suspect\",\"label\":{\"en-US\":\"again\"}},{\"id\":\"\"}]}}]}"), java.util.Locale.forLanguageTag("fr-FR"));
+		HomePageBlocksTest.check("suspects: the tiles of an explorer, each once, labelled in the locale, else en-US, else the id",
+			tiles.size() == 3 && "soci\u00e9t\u00e9s".equals(tiles.get(0).path("l").asText()) && "duplicate suspects".equals(tiles.get(1).path("l").asText())
+				&& "x".equals(tiles.get(2).path("l").asText()));
 		HomePageBlocksTest.check("a setting between bounds, else its default",
 			HomePageBlocks.clamp(HomePageBlocksTest.JSON.readTree("{\"days\":9999}"), "days", 1, 366, 7) == 366
 				&& HomePageBlocks.clamp(HomePageBlocksTest.JSON.readTree("{}"), "days", 1, 366, 7) == 7);

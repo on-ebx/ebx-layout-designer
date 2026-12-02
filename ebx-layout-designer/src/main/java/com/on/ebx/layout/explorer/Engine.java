@@ -927,7 +927,9 @@ public final class Engine
 		final boolean onField = (s == null || s.node != null && !s.node.isLinkedNode() && !"list".equals(s.type))
 			&& (g == null || g.node != null && !g.node.isLinkedNode() && !"list".equals(g.type));
 		final boolean sqlFirst = (Boolean.TRUE.equals(Engine.PREFER_SQL.get()) || Engine.readsMetadata(pWhere)) && pWhere.sql != null;
-		if (pWhere.xpath != null && onField && !sqlFirst || pWhere.sql == null)
+		// EBX sorts empty values first in ascending order, the SQL route last ("Without …" at the end): ascending groups go by SQL
+		final boolean emptyGroupLast = g != null && !pGroup.desc && pWhere.sql != null;
+		if (pWhere.xpath != null && onField && !sqlFirst && !emptyGroupLast || pWhere.sql == null)
 		{
 			final long start = System.currentTimeMillis();
 			final Request r = m.table.createRequest();

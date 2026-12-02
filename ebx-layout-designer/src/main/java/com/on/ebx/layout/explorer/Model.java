@@ -1361,7 +1361,7 @@ public final class Model
 			return known.isEmpty() ? null : known;
 		}
 		final Map<String, String> out = new LinkedHashMap<String, String>();
-		final AdaptationTable target = IndexBuilder.treeTable(this.dataset, this.table, pSrc.source);
+		final AdaptationTable target = this.targetTable(pSrc);
 		if (target != null)
 		{
 			final RequestResult r = target.createRequest().execute();
@@ -1382,6 +1382,28 @@ public final class Model
 		}
 		this.labels.put("fk|" + pSrc.source, out);
 		return out.isEmpty() ? null : out;
+	}
+
+	/**
+	 * The table a foreign key points to: in this dataset, or in another dataset (and dataspace) the field's table reference
+	 * names, resolved by EBX from a record of this table. Null when there is none or it cannot be read.
+	 */
+	AdaptationTable targetTable(final Src pSrc)
+	{
+		final AdaptationTable here = IndexBuilder.treeTable(this.dataset, this.table, pSrc.source);
+		if (here != null || pSrc.node == null || pSrc.node.getFacetOnTableReference() == null)
+		{
+			return here;
+		}
+		try
+		{
+			final ValueContext vc = this.anyContext();
+			return vc == null ? null : pSrc.node.getFacetOnTableReference().getTable(vc);
+		}
+		catch (final RuntimeException ex)
+		{
+			return null;
+		}
 	}
 
 	/** The label of one value of a source (an enumeration's label, a foreign key's target record label); else the value. */
@@ -1405,7 +1427,7 @@ public final class Model
 			}
 			try
 			{
-				final AdaptationTable target = IndexBuilder.treeTable(this.dataset, this.table, pSrc.source);
+				final AdaptationTable target = this.targetTable(pSrc);
 				final Adaptation a = target == null ? null : target.lookupAdaptationByPrimaryKey(com.onwbp.adaptation.PrimaryKey.parseString(pKey));
 				return a == null ? pKey : a.getLabel(this.locale);
 			}

@@ -417,6 +417,65 @@ final class HomePageBlocks
 		return pDataset + "_" + t + "_MDS";
 	}
 
+	/**
+	 * The tiles of an explorer, every variant, each id once, as [{id, l}] with the label in the locale (else en-US, else the
+	 * first one, else the id): what a suspects block may open the explorer on.
+	 */
+	static ArrayNode explorerTiles(final JsonNode pExplorer, final Locale pLocale)
+	{
+		final ArrayNode out = LayoutStore.json().createArrayNode();
+		final java.util.Set<String> seen = new java.util.HashSet<String>();
+		for (final JsonNode v : pExplorer.path("variants"))
+		{
+			for (final JsonNode t : v.path("layout").path("tiles"))
+			{
+				final String id = t.path("id").asText("");
+				if (id.isEmpty() || !seen.add(id))
+				{
+					continue;
+				}
+				final JsonNode lab = t.path("label");
+				String l = lab.path(pLocale.toLanguageTag()).asText("");
+				if (l.isEmpty())
+				{
+					l = lab.path("en-US").asText("");
+				}
+				if (l.isEmpty() && lab.size() > 0)
+				{
+					l = lab.elements().next().asText("");
+				}
+				out.addObject().put("id", id).put("l", l.isEmpty() ? id : l);
+			}
+		}
+		return out;
+	}
+
+	/** The add-on's table of suspect pairs on 6.3 (every row is a pair to decide). */
+	static final String SUSPECTED = "/root/Suspected";
+	/** The table of the add-on before 6.3: one row per pair of the matching runs, a suspect when {@code lastResult} is 1. */
+	static final String MATCHING_RESULT = "/root/MatchingResult";
+	/** The rows of {@link #MATCHING_RESULT} that are suspects (the rule the explorer and the FastTrack dashboards use). */
+	static final String SUSPECT_ROWS = "./lastResult = 1";
+
+	/**
+	 * Where the suspect pairs are in a metadata dataset: {@code Suspected} when it has that table (Match and Merge 6.3, which
+	 * also keeps {@code MatchingResult}), else {@code MatchingResult} (6.2), else none.
+	 */
+	static String suspectTable(final java.util.function.Predicate<String> pHasTable)
+	{
+		if (pHasTable.test(HomePageBlocks.SUSPECTED))
+		{
+			return HomePageBlocks.SUSPECTED;
+		}
+		return pHasTable.test(HomePageBlocks.MATCHING_RESULT) ? HomePageBlocks.MATCHING_RESULT : null;
+	}
+
+	/** The predicate that keeps the suspect rows of that table, or null when every row is one. */
+	static String suspectPredicate(final String pTable)
+	{
+		return HomePageBlocks.MATCHING_RESULT.equals(pTable) ? HomePageBlocks.SUSPECT_ROWS : null;
+	}
+
 	static ObjectNode suspects(final Repository pRepository, final Session pSession, final JsonNode pBlock, final Locale pLocale)
 	{
 		// the business table first: the add-on's metadata is readable by users who may not read the table itself
@@ -424,19 +483,37 @@ final class HomePageBlocks
 		final Adaptation dataset = table.getContainerAdaptation();
 		final String name = HomePageBlocks.metadataDataset(dataset.getAdaptationName().getStringName(), table.getTablePath().format());
 		final Adaptation mds = dataset.getHome().findAdaptationOrNull(AdaptationName.forName(name));
-		final SchemaNode node = mds == null ? null : mds.getSchemaNode().getNode(Path.parse("/root/Suspected"));
-		if (node == null || !node.isTableNode())
+		final String path = mds == null ? null : HomePageBlocks.suspectTable(p -> {
+			final SchemaNode n = mds.getSchemaNode().getNode(Path.parse(p));
+			return n != null && n.isTableNode();
+		});
+		if (path == null)
 		{
 			throw new IllegalArgumentException("Match and Merge is not active on this table (no dataset " + name + ")");
 		}
+		final SchemaNode node = mds.getSchemaNode().getNode(Path.parse(path));
 		if (pSession.getPermissions().getAdaptationAccessPermission(mds).isHidden() || HomePageData.hidden(pSession, node, mds))
 		{
 			throw new IllegalArgumentException("denied");
+		}
+		final String predicate = HomePageBlocks.suspectPredicate(path);
+		if (predicate != null)
+		{
+			// a filter on a field the session may not read throws instead of answering nothing
+			final SchemaNode last = node.getTableOccurrenceRootNode().getNode(Path.parse("./lastResult"));
+			if (last == null || pSession.getPermissions().getNodeAccessPermission(last, mds).isHidden())
+			{
+				throw new IllegalArgumentException("denied");
+			}
 		}
 		final AdaptationTable suspected = mds.getTable(node.getPathInSchema());
 		final String key = HomePageData.key(pSession, pLocale, "suspects", pBlock);
 		return ((ObjectNode) HomePageCache.compute(key, HomePageData.stamp(suspected), System.currentTimeMillis(), HomePageCache.maxAgeMillis(), () -> {
 			final Request request = suspected.createRequest();
+			if (predicate != null)
+			{
+				request.setXPathFilter(predicate);
+			}
 			request.setSession(pSession);
 			final RequestResult r = request.execute();
 			try
@@ -444,6 +521,11 @@ final class HomePageBlocks
 				final ObjectNode out = LayoutStore.json().createObjectNode();
 				out.put("n", r.getSize());
 				out.put("mds", name);
+				out.put("mdsTable", path);
+				if (predicate != null)
+				{
+					out.put("pred", predicate);
+				}
 				out.put("tableLabel", table.getTableNode().getLabel(pLocale));
 				return out;
 			}
