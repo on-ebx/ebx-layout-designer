@@ -90,7 +90,7 @@ const W = {
  dLateN:['dépassées','past due'], dToday:['aujourd’hui','today'], dIn:['dans {0}','in {0}'], dLateBy:['{0} de retard','{0} late'], dNone:['Aucune échéance sur la période.','Nothing due over the period.'],
  cBy:['Compter par','Count by'], cByValue:['Valeur d’un champ','Value of a field'], cByMonth:['Mois','Month'], cField:['Champ','Field'], cFieldNone:['— date de création —','— creation date —'], cGroups:['Barres au plus','Bars at most'], cMonths:['Nombre de mois','Number of months'],
  cOthers:['Autres','Others'], cEmpty:['(vide)','(empty)'], cScan:['Compté sur {0} enregistrements.','Counted on {0} records.'],
- sLabel:['Libellé','Label'], sMds:['Les doublons proposés par Match and Merge sur cette table.','The suspect pairs Match and Merge left on this table.'],
+ sLabel:['Libellé','Label'], sExpNone:['— la table des suspects —','— the suspects table —'], sTile:['Tuile de l’explorateur','Explorer tile'], sTileNone:['— aucune (l’explorateur tel quel) —','— none (the explorer as it is) —'], sTileHint:['La tuile ouverte au clic, par exemple celle des doublons suspectés.','The tile opened by a click, for instance the duplicate suspects one.'], sExpOpen:['Ouvrir les doublons dans l’explorateur','Open the duplicates in the explorer'], sMds:['Les doublons proposés par Match and Merge sur cette table.','The suspect pairs Match and Merge left on this table.'],
  mLat:['Champ latitude','Latitude field'], mLng:['Champ longitude','Longitude field'], mPick:['— choisissez un champ —','— choose a field —'], mSub:['Précision sous le nom','Detail under the name'], mMax:['Fiches au plus','Records at most'], mH:['Hauteur (px)','Height (px)'],
  mPlaced:['{0} sur la carte','{0} on the map'], mPlacedOf:['{0} sur la carte, sur {1}','{0} on the map, of {1}'], mNone:['Aucune fiche n’a de coordonnées.','No record has coordinates.'], zIn:['Zoom avant','Zoom in'], zOut:['Zoom arrière','Zoom out'],
  xExp:['Ouvrir dans l’explorateur','Open in the explorer'], xExpNone:['— la table (recherche plein texte) —','— the table (full-text search) —'], xPh:['Texte du champ','Field text'], xBtn:['Libellé du bouton','Button label'], xEmpty:['Saisissez un texte à chercher.','Type something to search for.'],
@@ -211,15 +211,20 @@ function fmtMonth(m){ try { return new Date(m + '-15T12:00:00').toLocaleDateStri
 if (B.launched) setTimeout(() => { try { window.top.location.href = taskUrl({k:B.launched, st:'mine'}); } catch (_){ /* stays on the page */ } }, 0);
 /* the search block: the explorer of the table, with the text typed (written where the explorer keeps its state for this
    user), or the table itself with a full-text search */
+/* an explorer of a table, inside the current perspective when there is one */
+function explorerHref(ds, set, tbl, exp){
+  const key = perspectiveKey(), inP = key ? '&perspectiveName=' + encodeURIComponent(key) + '&scope=full' : '';
+  return '/ebx/?branch=' + encodeURIComponent(ds) + '&instance=' + encodeURIComponent(set) + '&xpath=' + encodeURIComponent(tbl) + '&service=' + encodeURIComponent('ebx-layout-designer@Explorer') + '&ldxExplorer=' + encodeURIComponent(exp) + inP;
+}
+/* opens an explorer on a text or a tile: written where the explorer keeps its state for this user, then read at its load */
+function openExplorer(ds, set, tbl, exp, q, tile){
+  try { sessionStorage.setItem('ldx:' + ((B.user && B.user.login) || '') + ':' + exp, JSON.stringify({q:q || '', sel:{}, tile:tile || null, sort:0, dir:'', collapsed:{}, selLabels:{}})); } catch (_){ /* no storage: the explorer opens as it was */ }
+  window.top.location.href = explorerHref(ds, set, tbl, exp);
+}
 function runSearch(box){
   const inp = box.querySelector('input'), q = (inp && inp.value || '').trim(); if (!q){ if (inp) inp.focus(); return; }
   const ds = box.dataset.ds, set = box.dataset.set, tbl = box.dataset.tbl, exp = box.dataset.exp;
-  const key = perspectiveKey(), inP = key ? '&perspectiveName=' + encodeURIComponent(key) + '&scope=full' : '';
-  if (exp){
-    try { sessionStorage.setItem('ldx:' + ((B.user && B.user.login) || '') + ':' + exp, JSON.stringify({q, sel:{}, tile:null, sort:0, dir:'', collapsed:{}, selLabels:{}})); } catch (_){ /* no storage: the explorer opens empty */ }
-    window.top.location.href = '/ebx/?branch=' + encodeURIComponent(ds) + '&instance=' + encodeURIComponent(set) + '&xpath=' + encodeURIComponent(tbl) + '&service=' + encodeURIComponent('ebx-layout-designer@Explorer') + '&ldxExplorer=' + encodeURIComponent(exp) + inP;
-    return;
-  }
+  if (exp){ openExplorer(ds, set, tbl, exp, q, null); return; }
   window.top.location.href = ebxUrl({ds, dataset:set, table:tbl, pred:"osd:search('', '" + q.replace(/'/g, "''") + "')"});
 }
 /* records on an OpenStreetMap map (the tiles the forms' map blocks use): fit, zoom, a pin opens its record */
@@ -500,10 +505,15 @@ const COMP = {
       return `<div class="hp-bars">${gs.map((g, i) => `<span title="${esc(g.l)}">${esc(g.l)}</span><span class="hp-bar"><i style="width:${(g.n / mx * 100).toFixed(1)}%;background:${PAL[i % PAL.length]}"></i></span><span style="color:var(--hp-title)">${fmtN(g.n)}</span>`).join('')}</div>` + foot; }},
   suspects:{g:'gData', ic:'⧉', l:['Doublons à décider','Suspects to decide'], frame:'none', data:true,
     def:() => ({ds:'', dataset:'', table:'', label:L('Doublons à décider','Suspects to decide','Duplicati da decidere'), tone:'warn'}),
-    spec:[{k:'src', noPred:true}, {k:'text', p:'label', l:W.sLabel, loc:true}, {k:'sel', p:'tone', l:W.tone, o:TONES}],
+    spec:[{k:'src', noPred:true}, {k:'text', p:'label', l:W.sLabel, loc:true}, {k:'sel', p:'tone', l:W.tone, o:TONES},
+      {k:'explorer', p:'explorer', l:W.xExp, none:W.sExpNone}, {k:'tile', p:'tile', l:W.sTile, hint:W.sTileHint, when:o => o.explorer !== '' && o.explorer != null}],
     r:(b, ctx) => { const d = dataOf(b, ctx); if (typeof d === 'string') return d;
-      const u = ebxUrl({ds:b.ds, dataset:d.mds, table:'/root/Suspected'});
-      return `<div class="hp-facts"><a class="hp-fact hp-t-${toneOf(d.n ? b.tone : 'ok')}" href="${esc(u)}" target="_top" title="${esc(c('sMds'))}"><b>${esc(fmtN(d.n || 0))}</b><span>${tx(b.label)}</span><small>${esc(d.tableLabel || '')}</small></a></div>`; }},
+      /* the pairs to decide: an explorer of the table on one of its tiles when the block names one; else Suspected on
+         Match and Merge 6.3, the suspect rows of MatchingResult before */
+      const exp = b.explorer === '' || b.explorer == null ? '' : String(b.explorer);
+      const u = exp ? explorerHref(b.ds, b.dataset, b.table, exp) : ebxUrl({ds:b.ds, dataset:d.mds, table:d.mdsTable || '/root/Suspected', pred:d.pred || ''});
+      const xo = exp ? ` data-xopen="1" data-ds="${esc(b.ds)}" data-set="${esc(b.dataset)}" data-tbl="${esc(b.table)}" data-exp="${esc(exp)}" data-tile="${esc(b.tile || '')}"` : '';
+      return `<div class="hp-facts"><a class="hp-fact hp-t-${toneOf(d.n ? b.tone : 'ok')}" href="${esc(u)}" target="_top" title="${esc(c(exp ? 'sExpOpen' : 'sMds'))}"${xo}><b>${esc(fmtN(d.n || 0))}</b><span>${tx(b.label)}</span><small>${esc(d.tableLabel || '')}</small></a></div>`; }},
   map:{g:'gData', ic:'⌖', l:['Carte des fiches','Records on a map'], frame:'panel', title:L('Sur la carte','On the map','Sulla mappa'), data:true,
     def:() => ({ds:'', dataset:'', table:'', pred:'', lat:'', lng:'', sub:'', max:300, h:360}),
     spec:[{k:'src'}, {k:'field', p:'lat', l:W.mLat, none:W.mPick}, {k:'field', p:'lng', l:W.mLng, none:W.mPick}, {k:'field', p:'sub', l:W.mSub, none:W.qNoGroup},
@@ -695,6 +705,8 @@ function liveClick(e, design){
   if (nav || dot){ const car = e.target.closest('.hp-car'); e.preventDefault(); e.stopPropagation(); if (car && car._show){ if (nav) car._show(+nav.dataset.car); else car._go(+dot.dataset.dot); } return true; }
   const mz = e.target.closest('[data-mz]'); if (mz){ e.preventDefault(); e.stopPropagation(); const m = mz.closest('.hp-map'); if (m && m._zoom) m._zoom(+mz.dataset.mz); return true; }
   const go = !design && e.target.closest('.hp-srch [data-go]'); if (go){ e.preventDefault(); runSearch(go.closest('.hp-srch')); return true; }
+  const xo = !design && e.target.closest('[data-xopen]');
+  if (xo && !e.ctrlKey && !e.metaKey && !e.shiftKey){ e.preventDefault(); const t = xo.dataset; openExplorer(t.ds, t.set, t.tbl, t.exp, '', t.tile); return true; }
   const ln = e.target.closest('[data-launch]');
   if (ln){ e.preventDefault(); if (design) return true; if (window.confirm(c('lConfirm', ln.dataset.ll || ln.dataset.launch))) submit('launch', {target:ln.dataset.launch}); return true; }
   const im = !design && e.target.closest('img[data-lb]');
@@ -905,7 +917,9 @@ function ctl(s, o, base){
       const all = ws.concat(arr.filter(x => !ws.some(w => w.k === x)).map(x => ({k:x, l:x})));
       return `<div class="fld"><span class="l">${lab}${arr.length ? ` · ${arr.length}` : ''}</span><div class="hp-checks">${all.map(w => `<label><input type="checkbox" data-pick="${esc(p)}" value="${esc(w.k)}"${arr.includes(w.k) ? ' checked' : ''}> ${esc(w.l)}${w.l !== w.k ? `<small>${esc(w.k)}</small>` : ''}</label>`).join('')}</div>${hint}</div>`; }
     case 'explorer': { const xs = (B.explorers || []).filter(x => !o.table || x.t === o.table);
-      return `<div class="fld"><label for="${id}">${lab}</label><select id="${id}" data-f="${esc(p)}" data-t="num"><option value="">${esc(c('xExpNone'))}</option>${xs.map(x => `<option value="${x.id}"${+v === x.id ? ' selected' : ''}>${esc(x.l)} (#${x.id})</option>`).join('')}${v !== '' && v != null && !xs.some(x => x.id === +v) ? `<option value="${esc(v)}" selected>#${esc(v)}</option>` : ''}</select>${hint}</div>`; }
+      return `<div class="fld"><label for="${id}">${lab}</label><select id="${id}" data-f="${esc(p)}" data-t="num"><option value="">${esc(s.none ? cl(s.none) : c('xExpNone'))}</option>${xs.map(x => `<option value="${x.id}"${+v === x.id ? ' selected' : ''}>${esc(x.l)} (#${x.id})</option>`).join('')}${v !== '' && v != null && !xs.some(x => x.id === +v) ? `<option value="${esc(v)}" selected>#${esc(v)}</option>` : ''}</select>${hint}</div>`; }
+    case 'tile': { const x = (B.explorers || []).find(e => e.id === +o.explorer), ts = (x && x.tiles) || [];
+      return `<div class="fld"><label for="${id}">${lab}</label><select id="${id}" data-f="${esc(p)}" data-t="str"><option value="">${esc(c('sTileNone'))}</option>${ts.map(t => `<option value="${esc(t.id)}"${t.id === v ? ' selected' : ''}>${esc(t.l)}</option>`).join('')}${v && !ts.some(t => t.id === v) ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : ''}</select>${hint}</div>`; }
     case 'roles': { const arr = Array.isArray(v) ? v : [];
       return `<div class="fld"><span class="l">${lab}</span><div class="chips">${arr.map((r, i) => `<button type="button" class="chip on" data-rmrole="${esc(p)}" data-i="${i}" title="${esc(c('del'))}">${esc(roleL(r))} ✕</button>`).join('')}</div><input type="text" list="hp-rolelist" data-addrole="${esc(p)}" placeholder="${esc(c('roleAdd'))}" class="search">${hint}</div>`; }
   }

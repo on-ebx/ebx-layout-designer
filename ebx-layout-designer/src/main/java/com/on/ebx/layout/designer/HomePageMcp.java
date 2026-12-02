@@ -595,10 +595,62 @@ final class HomePageMcp
 		{
 			this.oneOf(pBlock, "style", pWhere, pOut, "tiles", "buttons", "list");
 		}
-		if ("search".equals(pType) && pBlock.has("explorer") && !pBlock.get("explorer").isNull() && !pBlock.get("explorer").canConvertToInt()
+		if (("search".equals(pType) || "suspects".equals(pType)) && pBlock.has("explorer") && !pBlock.get("explorer").isNull() && !pBlock.get("explorer").canConvertToInt()
 			&& !pBlock.get("explorer").asText("").isEmpty())
 		{
 			pOut.add(new Finding(true, pWhere + ".explorer", "the id of an explorer of the table (explorer_list), or none"));
+		}
+		if ("suspects".equals(pType))
+		{
+			this.suspectsExplorer(pBlock, pWhere, pOut);
+		}
+	}
+
+	/**
+	 * A suspects block that opens an explorer: the explorer exists, is active, is on the block's table, and holds the tile
+	 * named (checked only when the server is there; the explorer's own check judges the tile itself).
+	 */
+	private void suspectsExplorer(final JsonNode pBlock, final String pWhere, final List<Finding> pOut)
+	{
+		final String tile = pBlock.path("tile").asText("").trim();
+		if (!pBlock.path("explorer").canConvertToInt())
+		{
+			if (!tile.isEmpty())
+			{
+				pOut.add(new Finding(false, pWhere + ".tile", "a tile without an explorer is not used: the block opens the suspects table"));
+			}
+			return;
+		}
+		if (this.repository == null)
+		{
+			return;
+		}
+		final com.on.ebx.layout.explorer.ExplorerStore.Row r = com.on.ebx.layout.explorer.ExplorerStore.find(this.repository, pBlock.path("explorer").asInt());
+		if (r == null)
+		{
+			pOut.add(new Finding(true, pWhere + ".explorer", "no explorer " + pBlock.path("explorer").asInt() + " (explorer_list)"));
+			return;
+		}
+		if (!r.active)
+		{
+			pOut.add(new Finding(false, pWhere + ".explorer", "explorer " + r.id + " is not active: the link will show the table instead"));
+		}
+		final String table = pBlock.path("table").asText("");
+		if (!table.isEmpty() && r.table != null && !table.equals(r.table))
+		{
+			pOut.add(new Finding(true, pWhere + ".explorer", "explorer " + r.id + " is on " + r.table + ", the block on " + table));
+		}
+		if (!tile.isEmpty() && r.json != null)
+		{
+			boolean found = false;
+			for (final JsonNode t : HomePageBlocks.explorerTiles(r.json, java.util.Locale.ENGLISH))
+			{
+				found |= tile.equals(t.path("id").asText());
+			}
+			if (!found)
+			{
+				pOut.add(new Finding(true, pWhere + ".tile", "explorer " + r.id + " has no tile '" + tile + "' (explorer_get: variants[].layout.tiles[].id)"));
+			}
 		}
 	}
 

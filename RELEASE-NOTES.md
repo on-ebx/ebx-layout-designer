@@ -1,5 +1,25 @@
 # Layout Designer for ON EBX: release notes
 
+## 1.33.0 (2026-12-02)
+
+Module classes and static files only: no data model change, no runtime jar change.
+
+- **Home pages, *Suspects to decide* with Match and Merge 6.2** ([HOME-PAGE.md](docs/HOME-PAGE.md#recent-activity-due-dates-chart-suspects-map)):
+  the block read only the table `Suspected`, which the add-on has since 6.3, and said "Match and Merge is not active" on an
+  older add-on. It now counts, when `Suspected` does not exist, the rows of `MatchingResult` whose `lastResult` is 1 (the rule
+  the explorer already follows), and its link opens that table filtered on them.
+- **Home pages, *Suspects to decide* opens an explorer**: two optional settings, `explorer` and `tile`. With them a click
+  opens that explorer of the table on that tile (the duplicate suspects one, say), with the companies' names, cards and
+  actions, instead of the add-on's technical table of record keys. The builder lists the tiles of the chosen explorer;
+  `homepage_validate` checks that the explorer exists, is on the block's table and holds the tile.
+
+- **Explorer, a foreign key to another dataset is labelled**: its facet values, group headings and searches in a facet read
+  the target table that the field's table reference names (another dataset or dataspace, resolved by EBX), and show the
+  record labels ("France") instead of the keys ("FR"). Before, only a target table of the same dataset was read.
+- **Explorer, records without a value of the group field come last**: an unfiltered page grouped in ascending order went
+  through EBX's sorted request, which puts empty values first ("Without sector" at the top), while a filtered page put them
+  last. Ascending groups now always go by SQL, empty values last.
+
 ## 1.32.0 (2026-12-01)
 
 Module classes, static files and **the runtime jar** (two new classes for blocks of other modules): no data model change.

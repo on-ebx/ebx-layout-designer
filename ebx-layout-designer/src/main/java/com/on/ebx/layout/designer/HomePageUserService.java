@@ -356,13 +356,17 @@ public final class HomePageUserService implements UserService<DataspaceEntitySel
 			}
 			try
 			{
-				// the explorers a search block may open: [{id, l, t}] (t = the table path)
+				// the explorers a search or suspects block may open: [{id, l, t, tiles}] (t = the table path)
 				final ArrayNode explorers = out.putArray("explorers");
 				for (final com.on.ebx.layout.explorer.ExplorerStore.Row r : com.on.ebx.layout.explorer.ExplorerStore.list(pRepository, null, null))
 				{
 					if (r.active)
 					{
-						explorers.addObject().put("id", r.id).put("l", r.label == null ? "#" + r.id : r.label).put("t", r.table);
+						final com.fasterxml.jackson.databind.node.ObjectNode x = explorers.addObject().put("id", r.id).put("l", r.label == null ? "#" + r.id : r.label).put("t", r.table);
+						if (r.json != null)
+						{
+							x.set("tiles", HomePageBlocks.explorerTiles(r.json, locale));
+						}
 					}
 				}
 			}
