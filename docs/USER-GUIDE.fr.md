@@ -401,3 +401,35 @@ page la modifient sur place avec **Modifier la page**.
   référence* l'abandonne.
 
 Le détail des composants et le format sont décrits dans [HOME-PAGE.md](HOME-PAGE.md).
+
+## 13. Passer fiches, explorateurs et pages d'accueil dans un autre environnement (1.34.0)
+
+Les écrans *Exporter pour un autre environnement* et *Importer d'un autre environnement* d'ebx-connectors font passer la
+configuration du Layout Designer d'un environnement ON EBX à un autre (développement, recette, production), élément par
+élément. Ce module en est un fournisseur (contrat `ebx-promotion.provider` 1.0.0, décrit dans `docs/PROMOTION.md`
+d'ebx-connectors) : le MBean `com.on.ebx.promotion:type=Provider,module=ebx-layout-designer`, enregistré au démarrage.
+`-Debx.layoutDesigner.promotion=false` ne l'enregistre pas. Réservé aux administrateurs, comme le designer.
+
+- `form` (mise en page de fiche), clé `modèle|table` : libellé, actif, la mise en page ;
+- `explorer`, clé `modèle|table|libellé` : libellé, actif, l'explorateur ;
+- `homePage`, clé = le code de la page : libellé, page par défaut, rôles éditeurs, la page avec ses variantes et ses annonces.
+
+- Les clés sont les mêmes dans chaque environnement : les identifiants des lignes ne passent jamais. Deux explorateurs
+  d'une table de même libellé ne peuvent pas être exportés (l'inventaire le dit) : en renommer un.
+- Une table qui a **plusieurs mises en page** (le designer affiche la première, par ordre d'identifiant) : la première a
+  la clé `modèle|table`, les autres `modèle|table|libellé`, et l'inventaire dit qu'elles ne sont jamais affichées.
+- Un bloc de page d'accueil qui ouvre un explorateur (*Recherche*, *Doublons à décider*) est écrit avec la **clé** de
+  l'explorateur, et l'import remet l'identifiant de la cible. L'explorateur figure dans les dépendances de la page ;
+  s'il n'est ni sur la cible ni dans le fichier, la vérification le dit et le bloc ouvre sa table à la place.
+- *Garder l'existant* (`keepExisting`) vaut pour les trois sortes : un élément déjà sur la cible et différent est laissé
+  tel quel (`kept`) ; seuls les éléments absents sont créés.
+- Les espaces de données nommés par les blocs d'une page d'accueil (`ds`) suivent les changements d'espace choisis à
+  l'import ; un espace qui n'existe pas sur la cible donne un avertissement. La vérification les liste tels qu'écrits
+  dans le fichier, chacun avec son existence sur la cible, pour que l'écran d'import propose de les changer.
+- La vérification n'écrit rien. L'import écrit tous les éléments dans une seule procédure (tout ou rien), augmente la
+  version de chaque ligne et note qui l'a importée et quand, comme un enregistrement dans le designer. Importer une page
+  par défaut en fait la seule.
+- **Jamais transférés** : les arrangements personnels d'une fiche, les pages d'accueil personnelles, les annonces
+  marquées comme lues et les favoris des explorateurs.
+- Hors des données de ce module : une action de perspective qui ouvre un explorateur (`ldxExplorer=<id>` dans ses
+  paramètres) appartient à la perspective, et garde l'identifiant de la source.
