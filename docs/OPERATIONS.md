@@ -15,6 +15,7 @@ and of the log calls). Installation is in [INSTALL.md](INSTALL.md).
 | `ebx.layoutDesigner.dataset` | `LayoutDesigner` | at class load (restart) | Dataset of those tables. |
 | `ebx.layoutDesigner.xsdActivation` | `false` | at each display and action | `true` lets the designer write the `recordForm` line into the XSD of a module on this server (*Activate* / *Deactivate*). `false`: no file of a deployed module is ever changed; the designer describes the line to add to the module's source (1.30.0). |
 | `ebx.layoutDesigner.mcp` | `true` | at each call | `false` closes `/ebx-layout-designer/rest/mcp` (answers 403 / -32001). |
+| `ebx.layoutDesigner.promotion` | `true` | at repository startup | `false` leaves the promotion provider (MBean `com.on.ebx.promotion:type=Provider,module=ebx-layout-designer`, called by ebx-connectors' export and import screens) unregistered. |
 | `ebx.layoutDesigner.mcp.maxBodyBytes` | `2097152` | at each call | Largest MCP request body; beyond it HTTP 413 (-32600). |
 | `ebx.layoutDesigner.mcp.maxDepth` | `64` | at each call | Deepest JSON nesting accepted by the MCP endpoint. |
 | `ebx.layoutDesigner.countCap` | `1000` | at each display | Largest exact count of an association (then "1000+"). |

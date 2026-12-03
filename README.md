@@ -105,6 +105,12 @@ explorers, with the designer's own storage and checks (administrators only). Too
 Since 1.27.0 (prototype), a host supporting MCP Apps draws a preview of the form next to the layout tools' answers
 ([docs/MCP.md](docs/MCP.md#form-preview-mcp-apps-1270-prototype)).
 
+## Promotion between environments (1.34.0)
+
+ebx-connectors' screens *Export for another environment* and *Import from another environment* move record form layouts,
+explorers and home pages from one ON EBX environment to another, by business key, through the in-JVM contract
+`ebx-promotion.provider` 1.0.0 this module provides. Details: [docs/USER-GUIDE.md](docs/USER-GUIDE.md#13-moving-forms-explorers-and-home-pages-to-another-environment-1340).
+
 ## Documentation
 
 | Document | For |

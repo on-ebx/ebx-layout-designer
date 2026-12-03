@@ -364,3 +364,34 @@ page**.
   page*, start from the version they get and save their own; *Back to the reference page* drops it.
 
 Components and format in detail: [HOME-PAGE.md](HOME-PAGE.md).
+
+## 13. Moving forms, explorers and home pages to another environment (1.34.0)
+
+The screens *Export for another environment* and *Import from another environment* of ebx-connectors move the Layout
+Designer's configuration from one ON EBX environment to another (development, test, production), item by item. This
+module is a provider of that contract (`ebx-promotion.provider` 1.0.0, described in ebx-connectors' `docs/PROMOTION.md`):
+the MBean `com.on.ebx.promotion:type=Provider,module=ebx-layout-designer`, registered at startup.
+`-Debx.layoutDesigner.promotion=false` leaves it unregistered. Administrators only, like the designer.
+
+- `form` (record form layout), key `model|table`: label, active, the layout;
+- `explorer`, key `model|table|label`: label, active, the explorer;
+- `homePage`, key = the page's code: label, default page, editor roles, the page with its variants and announcements.
+
+- The keys are the same in every environment: the row ids are never moved. Two explorers of a table with the same label
+  cannot be exported (the inventory says so): rename one.
+- A table with **several form layouts** (the designer shows the first one, in id order): the first one has the key
+  `model|table`, the others `model|table|label` and the inventory says they are never shown.
+- A home page block that opens an explorer (*Search*, *Suspects to decide*) is written with the explorer's **key**, and
+  the import puts back the target's id. The explorer is listed in the page's dependencies; when it is neither on the
+  target nor in the file, the check says so and the block opens its table instead.
+- *Keep what exists* (`keepExisting`) applies to the three kinds: an item already on the target and different is left
+  as it is (`kept`); only missing items are created.
+- The dataspaces named by home page blocks (`ds`) follow the dataspace changes chosen at the import; a dataspace that
+  does not exist on the target is a warning. The check lists them as written in the file, each with whether it exists
+  on the target, so that the import screen can offer to change them.
+- The check writes nothing. The import writes every item in one procedure (all or nothing), raises each row's version
+  and records who imported it and when, like a save in the designer. Importing a default page makes it the only one.
+- **Never moved**: users' own arrangements of a form, their personal home pages, the announcements they marked as read
+  and their explorer favourites.
+- Not this module's data: a perspective action that opens an explorer (`ldxExplorer=<id>` in its parameters) belongs to
+  the perspective, and keeps the source's id.

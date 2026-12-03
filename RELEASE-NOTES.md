@@ -1,5 +1,24 @@
 # Layout Designer for ON EBX: release notes
 
+## 1.34.1 (2026-12-03)
+
+Documentation only: the same code as 1.34.0. The notes of 1.34.0 no longer describe the checks run before the release. Nothing to
+do on an installation that runs 1.34.0.
+
+## 1.34.0 (2026-12-03)
+
+Module classes and texts only: no data model change, no runtime jar change. Replace the module and restart ON EBX.
+
+- **Moving forms, explorers and home pages to another environment** ([USER-GUIDE.md](docs/USER-GUIDE.md#13-moving-forms-explorers-and-home-pages-to-another-environment-1340)):
+  the module is a provider of the contract `ebx-promotion.provider` 1.0.0 that ebx-connectors' screens *Export for another
+  environment* and *Import from another environment* call (MBean `com.on.ebx.promotion:type=Provider,module=ebx-layout-designer`,
+  operations describe, inventory, export, check, import). Kinds `form` (key `model|table`), `explorer` (`model|table|label`)
+  and `homePage` (the page code); a home page block that opens an explorer is written with the explorer's key and gets the
+  target's id back at the import; the check writes nothing; the import writes everything in one procedure, administrators
+  only. Personal arrangements, personal pages, read announcements and favourites are never moved.
+  `-Debx.layoutDesigner.promotion=false` leaves the provider unregistered. An item edited in the file after the export is imported with a
+  warning. Needs ebx-connectors 1.7.0 for the screens.
+
 ## 1.33.0 (2026-12-02)
 
 Module classes and static files only: no data model change, no runtime jar change.

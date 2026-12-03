@@ -8,7 +8,7 @@ import com.orchestranetworks.module.ModuleServiceRegistrationContext;
 import com.orchestranetworks.service.LoggingCategory;
 import com.orchestranetworks.service.OperationException;
 
-/** Registers the module: its dataset at repository startup, the "Design the record form", "Record form layouts", "About", "Arrange my form", "Explorer", "Design the explorer" and "Home page" services. */
+/** Registers the module: its dataset and its promotion provider at repository startup, the "Design the record form", "Record form layouts", "About", "Arrange my form", "Explorer", "Design the explorer" and "Home page" services. */
 @WebListener
 public final class LayoutDesignerRegistration extends ModuleRegistrationListener
 {
@@ -21,6 +21,19 @@ public final class LayoutDesignerRegistration extends ModuleRegistrationListener
 		super.handleRepositoryStartup(pContext);
 		// the kernel log: a module's own logging category is written nowhere on a default installation
 		Installer.install(pContext.getRepository(), pContext.createSystemUserSession("layout-designer"), pContext.getModuleName(), LoggingCategory.getKernel());
+		// promotion between environments (contract ebx-promotion.provider 1.0.0, hosted by ebx-connectors' screens)
+		if (PromotionProvider.enabled())
+		{
+			try
+			{
+				PromotionProvider.register();
+				LoggingCategory.getKernel().info("[layout-designer] promotion provider registered: " + PromotionProvider.OBJECT_NAME);
+			}
+			catch (final RuntimeException ex)
+			{
+				LoggingCategory.getKernel().error("[layout-designer] promotion provider not registered: " + ex.getMessage());
+			}
+		}
 	}
 
 	/**
@@ -37,6 +50,16 @@ public final class LayoutDesignerRegistration extends ModuleRegistrationListener
 		catch (final LinkageError ex)
 		{
 			// the explorer was never used in this run, or its class loader is already stopped: there is no pool to stop
+			ex.getClass();
+		}
+		try
+		{
+			// a stale registration would pin this module's stopped class loader
+			PromotionProvider.unregister();
+		}
+		catch (final LinkageError ex)
+		{
+			// never registered in this run (switched off, or the class cannot load any more): nothing to unregister
 			ex.getClass();
 		}
 		try
