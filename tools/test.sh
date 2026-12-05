@@ -42,6 +42,9 @@ javac -nowarn -cp "$mcp" -d "$work" "$root/ebx-layout-designer/src/test/java/com
 java -Dlayout.root="$root" -cp "$work:$mcp" com.on.ebx.layout.designer.HomePageTasksTest
 javac -nowarn -cp "$mcp" -d "$work" "$root/ebx-layout-designer/src/test/java/com/on/ebx/layout/designer/HomePageBlocksTest.java"
 java -Dlayout.root="$root" -cp "$work:$mcp" com.on.ebx.layout.designer.HomePageBlocksTest
+# enumeration labels without a record: the model's own labels, not the codes (1.34.2)
+javac -nowarn -cp "$mcp" -d "$work" "$root/ebx-layout-designer/src/test/java/com/on/ebx/layout/designer/EnumLabelsTest.java"
+java -cp "$work:$mcp" com.on.ebx.layout.designer.EnumLabelsTest
 # promotion between environments (contract ebx-promotion.provider 1.0.0): keys, hash, references by key, plan, envelope, MBean
 javac -nowarn -cp "$mcp" -d "$work" "$root/ebx-layout-designer/src/test/java/com/on/ebx/layout/designer/PromotionTest.java"
 java -Dlayout.root="$root" -cp "$work:$mcp" com.on.ebx.layout.designer.PromotionTest

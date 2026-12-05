@@ -1,3 +1,3 @@
-Exported from EBX-Layout-Designer commit ac106f8a654523f9941b78e6ef476d36cdf3ae30
-Merge release/1.34.1
+Exported from EBX-Layout-Designer commit 0b5bd52693e4a7048b1c4cfe7c9e00c078bf72cb
+Merge release/1.34.2
 This repository is generated: every sync replaces its whole content. A change made here is lost at the next sync.

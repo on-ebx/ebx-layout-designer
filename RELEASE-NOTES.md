@@ -1,5 +1,15 @@
 # Layout Designer for ON EBX: release notes
 
+## 1.34.2 (2026-12-05)
+
+Module classes only: no data model change, no runtime jar change. Replace the module and restart ON EBX.
+
+- **Enumeration values described with their labels when there is no record.** The designer and the MCP tool
+  `layout_describe_table` describe a table without a record when none is open, and every value of a static enumeration then
+  showed its code (`AMBIENT`, `DANGER`) in the value lists of conditions and in the description. The labels the model
+  declares are now read from the enumeration itself (`SchemaFacetEnumeration.getNomenclature()`, public API); a dynamic
+  enumeration keeps EBX's display for the record, or the code when there is no record.
+
 ## 1.34.1 (2026-12-03)
 
 Documentation only: the same code as 1.34.0. The notes of 1.34.0 no longer describe the checks run before the release. Nothing to
