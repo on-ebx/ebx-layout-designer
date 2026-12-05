@@ -18,6 +18,8 @@ import com.on.ebx.layout.runtime.ReportItems;
 import com.onwbp.adaptation.Adaptation;
 import com.onwbp.adaptation.AdaptationTable;
 import com.onwbp.adaptation.RequestResult;
+import com.onwbp.base.text.Nomenclature;
+import com.onwbp.base.text.NomenclatureItem;
 import com.orchestranetworks.instance.Repository;
 import com.orchestranetworks.instance.ValueContext;
 import com.orchestranetworks.schema.SchemaNode;
@@ -437,6 +439,7 @@ final class ModelExport
 			{
 				return;
 			}
+			final Nomenclature<?> labels = ModelExport.staticLabels(pNode);
 			final ArrayNode out = pOut.putArray("vals");
 			for (final Object v : values)
 			{
@@ -449,16 +452,7 @@ final class ModelExport
 				final ObjectNode lab = o.putObject("lab");
 				for (final Locale l : pLocales)
 				{
-					String shown;
-					try
-					{
-						shown = pNode.displayOccurrence(v, true, pValues, l);
-					}
-					catch (final RuntimeException ex)
-					{
-						shown = null;
-					}
-					lab.put(l.toLanguageTag(), shown == null ? String.valueOf(v) : shown);
+					lab.put(l.toLanguageTag(), ModelExport.valueLabel(pNode, labels, v, pValues, l));
 				}
 			}
 		}
@@ -466,6 +460,63 @@ final class ModelExport
 		{
 			// an enumeration that cannot be listed here
 		}
+	}
+
+	/**
+	 * The labels a static enumeration declares in the model, or null. Read from the facet, so no record is needed: a table
+	 * described without a record (MCP {@code layout_describe_table}, a new form) has no value context, and
+	 * {@code displayOccurrence} then gives no label.
+	 */
+	static Nomenclature<?> staticLabels(final SchemaNode pNode)
+	{
+		try
+		{
+			return pNode.getFacetEnumeration() != null && pNode.getFacetEnumeration().isEnumerationStatic()
+				? pNode.getFacetEnumeration().getNomenclature()
+				: null;
+		}
+		catch (final RuntimeException ex)
+		{
+			return null;
+		}
+	}
+
+	/** The label of one value in one locale: the model's own label, else EBX's display for the record, else the code. */
+	static String valueLabel(final SchemaNode pNode, final Nomenclature<?> pLabels, final Object pValue,
+		final ValueContext pValues, final Locale pLocale)
+	{
+		if (pLabels != null)
+		{
+			try
+			{
+				final NomenclatureItem<?> item = pLabels.findNomenclatureItemWithValue(pValue);
+				final String label = item == null ? null : item.getLabel(pLocale);
+				if (label != null && !label.trim().isEmpty())
+				{
+					return label;
+				}
+			}
+			catch (final RuntimeException ex)
+			{
+				// fall back on EBX's display
+			}
+		}
+		if (pValues != null)
+		{
+			try
+			{
+				final String shown = pNode.displayOccurrence(pValue, true, pValues, pLocale);
+				if (shown != null)
+				{
+					return shown;
+				}
+			}
+			catch (final RuntimeException ex)
+			{
+				// fall back on the code
+			}
+		}
+		return String.valueOf(pValue);
 	}
 
 	/** The tables of the dataset, with their fields (a behaviour may read a configuration table). */
