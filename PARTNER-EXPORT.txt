@@ -1,3 +1,3 @@
-Exported from EBX-Layout-Designer commit 0b5bd52693e4a7048b1c4cfe7c9e00c078bf72cb
-Merge release/1.34.2
+Exported from EBX-Layout-Designer commit ff6cdf68609d5e3268ec4c0195a405df0af6314c
+Merge release/1.36.0: play a card's video, cover ratio, home page banner title
 This repository is generated: every sync replaces its whole content. A change made here is lost at the next sync.

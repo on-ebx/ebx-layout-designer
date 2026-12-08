@@ -24,7 +24,7 @@
     asOf: ['En vigueur au', 'In force on', 'In vigore al'], today: ['Aujourd’hui', 'Today', 'Oggi'],
     search: ['Rechercher…', 'Search…', 'Cerca…'], records: ['fiches', 'records', 'schede'], record: ['fiche', 'record', 'scheda'], more: ['Afficher plus', 'Show more', 'Mostra altro'],
     none: ['Aucune fiche ne correspond à ces critères.', 'No record matches these criteria.', 'Nessuna scheda corrisponde a questi criteri.'], clear: ['Tout effacer', 'Clear all', 'Cancella tutto'],
-    hideF: ['Masquer les filtres', 'Hide filters', 'Nascondi i filtri'], showF: ['Afficher les filtres', 'Show filters', 'Mostra i filtri'], open: ['Ouvrir la fiche', 'Open', 'Apri la scheda'],
+    hideF: ['Masquer les filtres', 'Hide filters', 'Nascondi i filtri'], showF: ['Afficher les filtres', 'Show filters', 'Mostra i filtri'], open: ['Ouvrir la fiche', 'Open', 'Apri la scheda'], play: ['Lire', 'Play', 'Riproduci'], close: ['Fermer', 'Close', 'Chiudi'],
     fav: ['Favori', 'Favorite', 'Preferito'], addFav: ['Ajouter aux favoris', 'Add to favorites', 'Aggiungi ai preferiti'], rmFav: ['Retirer des favoris', 'Remove from favorites', 'Rimuovi dai preferiti'],
     myFav: ['Mes favoris', 'My favorites', 'I miei preferiti'], moreV: ['Afficher 10 de plus', 'Show 10 more', 'Mostra altri 10'], less: ['Réduire', 'Show less', 'Riduci'],
     findV: ['Chercher parmi {n} valeurs', 'Search {n} values', 'Cerca tra {n} valori'], findMany: ['Chercher une valeur', 'Search a value', 'Cerca un valore'],
@@ -206,14 +206,28 @@
     return widget((c.v || {})[s], p.widget || 'text', p.options || {}, s);
   };
   var initials = function (s) { return String(s || '').split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); };
+  /* the file a "play" action of the card plays (1.36.0): a video, a sound or a picture, shown in the page */
+  var playOf = function (c) {
+    var a = (CARD.actions || []).filter(function (x, i) { return x.action === 'play' && (c.off || []).indexOf(i) < 0; })[0];
+    var v = a ? (c.v || {})[a.field] : null;
+    return v && v.url && /^(https?:\/\/|\/)/i.test(v.url) ? {url: v.url, name: v.name || ''} : null;
+  };
+  var cardTitle = function (c) {
+    var ts = CARD.title ? (typeof CARD.title === 'string' ? CARD.title : src(CARD.title)) : null, tv = ts ? (c.v || {})[ts] : null;
+    return tv ? tv.l : c.l;
+  };
   var image = function (c, where) {
     var im = CARD.image; if (!im) return '';
     var shape = im.shape || 'logo', at = shape === 'cover' ? 'top' : shape === 'side' ? 'side' : 'inline';
     if (at !== where) return '';
     var cls = 'ldx-img-' + (shape === 'cover' ? 'cover' : shape === 'side' ? 'side' : shape === 'avatar' ? 'avatar' : 'logo') + (im.fit === 'contain' ? ' contain' : '');
     var v = (c.v || {})[src(im)];
-    if (!v || !v.url) return im.whenMissing === 'hide' ? '' : '<span class="' + cls + ' ldx-img-ph" aria-hidden="true">' + esc(initials(c.l)) + '</span>';
-    return '<img class="' + cls + '" src="' + esc(v.url) + '" alt="" loading="lazy" title="' + esc(v.name || '') + '">';
+    /* ratio (1.36.0): the cover keeps that shape (16/9, 4/3…) instead of a fixed height */
+    var st = shape === 'cover' && /^\d+(\.\d+)?\/\d+(\.\d+)?$/.test(im.ratio || '') ? ' style="--ldx-ratio:' + im.ratio + '"' : '';
+    if (!v || !v.url) return im.whenMissing === 'hide' ? '' : '<span class="' + cls + ' ldx-img-ph" aria-hidden="true"' + st + '>' + esc(initials(c.l)) + '</span>';
+    var img = '<img class="' + cls + '" src="' + esc(v.url) + '" alt="" loading="lazy" title="' + esc(v.name || '') + '"' + st + '>';
+    var pl = shape === 'cover' ? playOf(c) : null;   /* a cover picture plays the card's file, as on a video site */
+    return pl ? '<button type="button" class="ldx-play-cover" data-play="' + esc(pl.url) + '" data-pname="' + esc(pl.name) + '" data-ptitle="' + esc(cardTitle(c)) + '" data-ppk="' + esc(JSON.stringify(c.pk)) + '" aria-label="' + esc(S_('play') + ' · ' + cardTitle(c)) + '">' + img + '<span class="ldx-play-badge" aria-hidden="true"></span></button>' : img;
   };
   var card = function (c) {
     var pill = CARD.pill, pv = pill ? (c.v || {})[src(pill)] : null;
@@ -248,6 +262,10 @@
       var lb = T(a.label);
       if (a.action === 'open') return '<button type="button" class="ldx-btn ' + (a.style || 'primary') + '" data-nav="1" data-open="' + esc(JSON.stringify(c.pk)) + '">' + esc(lb || S_('open')) + '</button>';
       if (a.action === 'favorite') return B.ajax.fav ? '<button type="button" class="ldx-btn star' + (c.fav ? ' on' : '') + '" data-star="' + esc(c.k) + '" aria-pressed="' + !!c.fav + '" title="' + esc(c.fav ? S_('rmFav') : S_('addFav')) + '">' + (c.fav ? '★' : '☆') + (lb ? ' ' + esc(lb) : '') + '</button>' : '';
+      if (a.action === 'play') {
+        var pl = playOf(c); if (!pl) return '';
+        return '<button type="button" class="ldx-btn ' + (a.style || 'primary') + '" data-play="' + esc(pl.url) + '" data-pname="' + esc(pl.name) + '" data-ptitle="' + esc(cardTitle(c)) + '" data-ppk="' + esc(JSON.stringify(c.pk)) + '">▶ ' + esc(lb || S_('play')) + '</button>';
+      }
       if (!B.actions || !B.actions[i]) return '';
       /* a linked-records button may show its count, and is left out when there is none */
       var cnt = a.count ? ((c.v || {})['derived:' + a.count] || {}).n : null;
@@ -438,6 +456,27 @@
     }
     try { window.top.location.href = u; } catch (x) { window.location.href = u; }
   };
+  /* plays the file of a card in a window over the page (1.36.0); Escape, the backdrop or Close shut it */
+  var closePlayer = function () {
+    var o = root.querySelector('.ldx-player'); if (!o) return;
+    var m = o.querySelector('video,audio'); if (m) { try { m.pause(); } catch (x) {} m.removeAttribute('src'); }
+    o.parentNode.removeChild(o);
+  };
+  var play = function (u, name, title, pk) {
+    closePlayer();
+    if (!/^(https?:\/\/|\/)/i.test(u || '')) return;
+    var ext = String(name || u).replace(/[?#].*$/, '').split('.').pop().toLowerCase();
+    var media = /^(png|jpe?g|gif|webp|svg|avif|bmp)$/.test(ext) ? '<img src="' + esc(u) + '" alt="' + esc(title) + '">'
+      : /^(mp3|m4a|wav|ogg|oga|aac|flac)$/.test(ext) ? '<audio controls autoplay src="' + esc(u) + '"></audio>'
+      : '<video controls autoplay playsinline src="' + esc(u) + '"></video>';
+    var o = document.createElement('div'); o.className = 'ldx-player'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', title);
+    o.innerHTML = '<div class="ldx-player-box"><div class="ldx-player-hd"><b>' + esc(title) + '</b>'
+      + (pk ? '<button type="button" class="ldx-btn ghost" data-nav="1" data-open="' + esc(pk) + '">' + esc(S_('open')) + '</button>' : '')
+      + '<button type="button" class="ldx-btn ghost" data-pclose="1">' + esc(S_('close')) + '</button></div>' + media + '</div>';
+    root.appendChild(o);
+    var cl = o.querySelector('[data-pclose]'); if (cl) cl.focus();
+  };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePlayer(); });
   var toast = function (msg) {
     var t = document.createElement('div'); t.className = 'ldx-toast'; t.textContent = msg; document.body.appendChild(t);
     setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
@@ -462,7 +501,9 @@
     var t = e.target, el;
     var menu = root.querySelector('details.ldx-menu[open]'); if (menu && !t.closest('details.ldx-menu')) menu.removeAttribute('open');
     if ((el = t.closest('[data-hact]'))) { if (menu) menu.removeAttribute('open'); tableAction((B.header.actions || [])[+el.dataset.hact]); return; }
-    if ((el = t.closest('[data-open]'))) { e.preventDefault(); if (el.dataset.nav) openCard(JSON.parse(el.dataset.open)); else run(B.open && B.open.cmd, JSON.parse(el.dataset.open)); return; }
+    if ((el = t.closest('[data-play]'))) { e.preventDefault(); play(el.dataset.play, el.dataset.pname, el.dataset.ptitle, el.dataset.ppk); return; }
+    if (t.closest('[data-pclose]') || t.classList.contains('ldx-player')) { closePlayer(); return; }
+    if ((el = t.closest('[data-open]'))) { e.preventDefault(); closePlayer(); if (el.dataset.nav) openCard(JSON.parse(el.dataset.open)); else run(B.open && B.open.cmd, JSON.parse(el.dataset.open)); return; }
     if ((el = t.closest('[data-link]'))) { e.preventDefault(); run(B.links[el.dataset.link], JSON.parse(el.dataset.pk)); return; }
     if ((el = t.closest('[data-act]'))) { run(B.actions[+el.dataset.act], JSON.parse(el.dataset.pk), el.dataset.k); return; }
     if (t.closest('[data-create]')) { run(B.header.create.cmd, []); return; }

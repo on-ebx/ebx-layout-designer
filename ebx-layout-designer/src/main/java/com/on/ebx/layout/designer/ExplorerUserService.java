@@ -678,7 +678,7 @@ public final class ExplorerUserService implements UserService<TableViewEntitySel
 		return false;
 	}
 
-	/** Every source a card reads: title, image, pill, gauge, parts. */
+	/** Every source a card reads: title, image, pill, gauge, parts, the counts and files of its actions. */
 	static Set<String> cardSources(final JsonNode pCard)
 	{
 		final Set<String> out = new LinkedHashSet<String>();
@@ -705,12 +705,16 @@ public final class ExplorerUserService implements UserService<TableViewEntitySel
 				}
 			}
 		}
-		// the count a linked-records button shows ("Contacts (2)")
+		// the count a linked-records button shows ("Contacts (2)"); the file a play button plays (1.36.0)
 		for (final JsonNode a : pCard.path("actions"))
 		{
 			if (a.hasNonNull("count"))
 			{
 				out.add(Spec.DERIVED + a.get("count").asText());
+			}
+			if ("play".equals(a.path("action").asText("")) && a.hasNonNull("field"))
+			{
+				out.add(a.get("field").asText());
 			}
 		}
 		return out;

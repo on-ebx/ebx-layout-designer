@@ -117,7 +117,7 @@ const C = {
  explorerS:['Explorateur','Explorer'], rowLabel:['Nom de l’explorateur','Explorer name'], pageTitle:['Titre de la page','Page title'], openTo:['Qui peut ouvrir l’explorateur','Who may open the explorer'], openToHint:['Aucun rôle coché : quiconque peut lire la table.','No role ticked: anyone who may read the table.'],
  active:['Actif','Active'], isOff:['Désactivé : la page répond « Cet explorateur est désactivé ».','Turned off: the page answers “This explorer is turned off”.'], activate:['Activer','Turn on'], deactivate:['Désactiver','Turn off'], delExplorer:['Supprimer l’explorateur','Delete the explorer'],
  permVariant:['Droits EBX, en plus : il faut aussi le droit de lire la table ; chaque utilisateur ne compte et ne voit que ses fiches visibles.','EBX permissions, on top: reading the table is required too; each user only counts and sees their visible records.'],
- aOpen:['Ouvrir la fiche','Open the record'], aFav:['Favori','Favorite'], aWf:['Workflow','Workflow'], aSvc:['Service','Service'], wfPub:['Publication du workflow','Workflow publication'], wfVar:['Variable qui reçoit le XPath de la fiche','Variable receiving the record’s XPath'],
+ aOpen:['Ouvrir la fiche','Open the record'], aFav:['Favori','Favorite'], aPlay:['Lire','Play'], playD:['Lit la vidéo, le son ou l’image du champ dans une fenêtre au-dessus de la page ; un clic sur l’image de couverture fait de même. Sans fichier, le bouton est masqué.','Plays the video, sound or picture of the field in a window over the page; a click on the cover picture does the same. Without a file, the button is hidden.'], wouldPlay:['Lirait le fichier de {0}.','Would play the file of {0}.'], aWf:['Workflow','Workflow'], aSvc:['Service','Service'], wfPub:['Publication du workflow','Workflow publication'], wfVar:['Variable qui reçoit le XPath de la fiche','Variable receiving the record’s XPath'],
  wfVarMissing:['Indiquez la variable du workflow qui reçoit la fiche.','Give the workflow variable that receives the record.'], wfSingle:['Une seule demande en cours par fiche','One running request per record'], btnLabel:['Libellé du bouton','Button label'], shownIf:['Affiché seulement si','Shown only if'],
  svcKey:['Service (module@Service)','Service (module@Service)'], actionD:['Un workflow demande confirmation, se lance comme l’utilisateur avec le XPath de la fiche, puis ouvre la première tâche.','A workflow asks for confirmation, launches as the user with the record’s XPath, then opens the first task.'],
  /* dialogs, toasts */
@@ -511,6 +511,7 @@ function actionLabel(a){
   if (a.action === 'linked') return T(a.label) || (a.count ? labelOf('derived:' + a.count) : c('aLinked'));
   if (a.action === 'open') return c('openRec');
   if (a.action === 'favorite') return c('aFav');
+  if (a.action === 'play') return T(a.label) || c('aPlay');
   if (a.workflow){ const w = WFS.find(x => x.pub === a.workflow); return T(a.label) || (w ? T(w.lab) : a.workflow); }
   if (a.service) return T(a.label) || a.service;
   return T(a.label) || '?';
@@ -863,7 +864,7 @@ function renderInspector(){
     h += `<div class="fld"><label for="ldx-gaugesel">${esc(c('gaugeSel'))}</label><select id="ldx-gaugesel" data-gauge="1">${refOptions(refOf(cd.gauge), r => kindOf(r) === 'num', c('none'))}</select></div>`;
     h += `<div class="sechd">${esc(c('actions'))}</div>` + cd.actions.map((a, i) => `<div class="part partrow${p.k === 'action' && p.i === i ? ' on' : ''}" data-pickact="${i}"><span>${esc(actionLabel(a))}${a.workflow ? ` <span class="wl">· ${esc(a.workflow)}</span>` : ''}${rolesOf(a).length ? ` <span class="aud">${esc(rolesOf(a).map(roleLab).join(', '))}</span>` : ''}</span><button type="button" data-pickact="${i}" aria-label="${esc(c('edit'))}">✎</button><button type="button" data-amv="${i}" data-d="-1"${i ? '' : ' disabled'} aria-label="${esc(c('up'))}">↑</button><button type="button" data-amv="${i}" data-d="1"${i < cd.actions.length - 1 ? '' : ' disabled'} aria-label="${esc(c('down'))}">↓</button><button type="button" data-arm="${i}" aria-label="${esc(c('remove'))}">✕</button></div>`).join('');
     const hasA = k => cd.actions.some(a => a.action === k);
-    h += `<select data-addact="1" aria-label="${esc(c('addAction'))}"><option value="">${esc(c('addAction'))}</option>${hasA('open') ? '' : `<option value="open">${esc(c('aOpen'))}</option>`}${hasA('favorite') ? '' : `<option value="favorite">${esc(c('aFav'))}</option>`}${WFS.map(w => `<option value="wf:${esc(w.pub)}">${esc(c('aWf') + ' · ' + (T(w.lab) || w.pub))}</option>`).join('')}<option value="service">${esc(c('aSvc'))}</option>${linkedDefs().map(n => `<option value="link:${esc(n)}">${esc(c('aLinked') + ' · ' + labelOf('derived:' + n))}</option>`).join('')}</select>`;
+    h += `<select data-addact="1" aria-label="${esc(c('addAction'))}"><option value="">${esc(c('addAction'))}</option>${hasA('open') ? '' : `<option value="open">${esc(c('aOpen'))}</option>`}${hasA('favorite') ? '' : `<option value="favorite">${esc(c('aFav'))}</option>`}${WFS.map(w => `<option value="wf:${esc(w.pub)}">${esc(c('aWf') + ' · ' + (T(w.lab) || w.pub))}</option>`).join('')}<option value="service">${esc(c('aSvc'))}</option>${FIELDS.filter(f => f.t === 'media' && !cd.actions.some(a => a.action === 'play' && a.field === f.p)).map(f => `<option value="play:${esc(f.p)}">${esc(c('aPlay') + ' · ' + labelOf(f.p))}</option>`).join('')}${linkedDefs().map(n => `<option value="link:${esc(n)}">${esc(c('aLinked') + ' · ' + labelOf('derived:' + n))}</option>`).join('')}</select>`;
     h += `<div class="where">${esc(c('permCard'))}</div>`;
   } else if (p.k === 'part'){
     const part = X.card[p.list] && X.card[p.list][p.i];
@@ -917,6 +918,11 @@ function renderInspector(){
       h += `<label class="chk"><input type="checkbox" data-ahide="1"${a.hideWhenNone !== false ? ' checked' : ''}>${esc(c('hideNone'))}</label>`;
       h += `<div class="fld"><span class="l">${esc(c('shownIf'))}</span>${condEd(a, 'cond', true)}</div>`;
       h += `<div class="where">${esc(c('linkedD'))}</div>`;
+    } else if (a.action === 'play'){
+      h += `<div class="where"><code class="v">${esc(a.field || '')}</code></div>`;
+      h += `<div class="fld"><span class="l">${esc(c('btnLabel'))}</span>${locIn(a, 'label', c('aPlay'))}</div>`;
+      h += `<div class="fld"><span class="l">${esc(c('shownIf'))}</span>${condEd(a, 'cond', true)}</div>`;
+      h += `<div class="where">${esc(c('playD'))}</div>`;
     } else if (a.service != null){
       h += `<div class="fld"><label for="ldx-svc">${esc(c('svcKey'))}</label><input type="text" id="ldx-svc" data-aval="service" value="${esc(a.service)}" placeholder="module@Service"></div>`;
       h += `<div class="fld"><span class="l">${esc(c('btnLabel'))}</span>${locIn(a, 'label', a.service)}</div>`;
@@ -1157,6 +1163,8 @@ function addPart(what){
   } else if (what.indexOf('wf:') === 0){
     const w = WFS.find(x => x.pub === what.slice(3));
     X.card.actions.push({workflow:what.slice(3), var:'', single:true, label:w ? txt(w.lab) : {}}); S.pick = {k:'action', i:X.card.actions.length - 1};
+  } else if (what.indexOf('play:') === 0){
+    useRef(what.slice(5)); X.card.actions.push({action:'play', field:what.slice(5), label:{}}); S.pick = {k:'action', i:X.card.actions.length - 1};
   } else if (what.indexOf('link:') === 0){
     const n = what.slice(5), d = defOf(n) || {}; useRef('derived:' + n);
     const a = {action:'linked', count:n, label:{}};
@@ -1210,7 +1218,7 @@ function useDerivedOf(l){ const s = JSON.stringify(l); Object.keys(SUGG).forEach
 /* ======================= clicks and inputs ======================= */
 const getReg = i => REG[+i] || {};
 function onCondChanged(){ flush(); renderCanvas(); renderInspector(); renderSteps(); }
-const ACTMSG = a => a.action === 'linked' ? c('aLinked') + ' · ' + actionLabel(a) : a.action === 'open' ? c('wouldOpen') : a.action === 'favorite' ? c('wouldFav') : a.workflow ? c('wouldWf', a.workflow) : c('wouldSvc', a.service || '?');
+const ACTMSG = a => a.action === 'play' ? c('wouldPlay', labelOf(a.field)) : a.action === 'linked' ? c('aLinked') + ' · ' + actionLabel(a) : a.action === 'open' ? c('wouldOpen') : a.action === 'favorite' ? c('wouldFav') : a.workflow ? c('wouldWf', a.workflow) : c('wouldSvc', a.service || '?');
 root.addEventListener('click', e => {
   const t = e.target;
   let el;
@@ -1323,7 +1331,7 @@ root.addEventListener('change', e => {
   if (t.matches('[data-pill]')){ snap(); if (!t.value) delete X.card.pill; else { const old = X.card.pill; X.card.pill = old && refOf(old) === t.value ? old : {colors:autoTones(t.value), default:'muted'}; setRef(X.card.pill, t.value); } if (!X.card.pill && X.card.edge === 'pill') delete X.card.edge; return commit(''); }
   if (t.matches('[data-gauge]')){ snap(); if (!t.value) delete X.card.gauge; else { const old = X.card.gauge || {widget:'bar', max:100, green:80, amber:50}; X.card.gauge = old; setRef(old, t.value); } return commit(''); }
   if (t.matches('[data-cedge]')){ snap(); if (t.checked) X.card.edge = 'pill'; else delete X.card.edge; return commit(''); }
-  if (t.matches('[data-addact]') && t.value){ const v = t.value; if (v === 'open' || v === 'favorite' || v === 'service' || v.indexOf('wf:') === 0 || v.indexOf('link:') === 0) return addPart(v); return; }
+  if (t.matches('[data-addact]') && t.value){ const v = t.value; if (v === 'open' || v === 'favorite' || v === 'service' || v.indexOf('wf:') === 0 || v.indexOf('link:') === 0 || v.indexOf('play:') === 0) return addPart(v); return; }
   if (t.matches('[data-clays]')){ snap(); const cd = X.card, set = new Set(Array.isArray(cd.layouts) ? cd.layouts : []); if (t.checked) set.add(t.dataset.clays); else set.delete(t.dataset.clays); cd.layouts = ['vertical','horizontal','compact'].filter(x => set.has(x)); if (cd.layouts.length && cd.layouts.indexOf(cd.layout || 'vertical') < 0) cd.layout = cd.layouts[0]; if (!cd.layouts.length) delete cd.layouts; return commit(''); }
   if (t.matches('[data-ahide]')){ snap(); X.card.actions[S.pick.i].hideWhenNone = t.checked; return commit(''); }
   if (t.matches('[data-groupby]')){ snap(); if (t.value){ useRef(t.value); X.group = Object.assign({}, X.group || {}); setRef(X.group, t.value); } else delete X.group; return commit(''); }

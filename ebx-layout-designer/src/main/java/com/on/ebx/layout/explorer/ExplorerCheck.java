@@ -439,6 +439,17 @@ public final class ExplorerCheck
 		case "open":
 		case "favorite":
 			return;
+		case "play":
+			// a video, a sound or a picture of the record, played or shown in the page (1.36.0)
+			if (!pAction.hasNonNull("field"))
+			{
+				this.error(pWhere, "A play action needs \"field\": a media field of the Digital Asset Manager, or a text holding an address.");
+			}
+			else
+			{
+				this.source(pWhere + ".field", pAction.get("field").asText(), false);
+			}
+			return;
 		case "linked":
 			this.linked(pWhere, pAction);
 			if (pAction.hasNonNull("count") && !this.root.path("derived").has(pAction.get("count").asText()))
@@ -447,7 +458,7 @@ public final class ExplorerCheck
 			}
 			return;
 		default:
-			this.error(pWhere, "Unknown action: use {\"action\": \"open\" | \"favorite\" | \"linked\"}, {\"workflow\", \"var\"} or {\"service\"}.");
+			this.error(pWhere, "Unknown action: use {\"action\": \"open\" | \"favorite\" | \"linked\" | \"play\"}, {\"workflow\", \"var\"} or {\"service\"}.");
 		}
 	}
 
