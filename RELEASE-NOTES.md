@@ -1,5 +1,29 @@
 # Layout Designer for ON EBX: release notes
 
+## 1.36.0 (2026-12-08)
+
+Module classes and page files: no data model change, no runtime jar change. Replace the module and restart ON EBX.
+
+- **Play a video from an explorer card.** A new card action `{"action": "play", "field": "/video"}` plays the file of a
+  media field of the Digital Asset Manager (or of a text holding an address) in a window over the explorer: a video, a
+  sound or a picture by the file's extension, with *Open* (the record) and *Close* (or Escape, or a click beside it). With
+  a `cover` image, a click on the picture plays the file too, and the picture shows a play badge. The button is left out
+  when the record has no file or the user may not read the field. In the designer: card, *Add an action*, *Play · <field>*.
+- **Cover pictures can keep a shape.** `image.ratio` (`16/9`, `16/10`…) on a `cover` image of vertical cards replaces the
+  fixed height of 110 px.
+- **Home pages: the banner title is no longer shifted.** The perspective theme gives every `h2` a padding of 16 px 25 px
+  (`ebx_custom.css`); the home page now sets it back to 0 for its own headings.
+
+## 1.35.0 (2026-12-08)
+
+Runtime jar and module classes: replace both and restart ON EBX. No data model change.
+
+- **A card of an association opens its row.** In a *Cards* association block (`grid`, `style: "cards"`), a card
+  showed the row's label and fields with no way to reach the row. A click on a card now opens it in EBX's own modal
+  pop-up over the form (the standard preview button's command, a sub-session: closing it comes back to the form, on the
+  same tab), or in a new tab. New block setting `open`: `popup` (default), `newTab`, `none` (cards not clickable, as
+  before). The designer offers it next to *Fields on the cards*.
+
 ## 1.34.2 (2026-12-05)
 
 Module classes only: no data model change, no runtime jar change. Replace the module and restart ON EBX.

@@ -177,7 +177,7 @@ characters), the record opens alone, as before.
 becomes a side image in `horizontal` and a thumbnail in `compact` (1.29.0). `layouts` (1.20.0): the layouts
 the user may switch between (`["vertical", "compact"]`); with two or more the page shows a switch and remembers the choice
 per user in the browser. `edge: "pill"` colours the top
-edge like the pill. `image.shape`: `cover`, `side`, `logo`, `avatar`; `whenMissing`: `initials` or `hide`. `title` is a
+edge like the pill. `image.shape`: `cover`, `side`, `logo`, `avatar`; `whenMissing`: `initials` or `hide`; `ratio` (1.36.0, `cover` on vertical cards): the picture keeps that shape, `16/9` or `16/10`, instead of a fixed height of 110 px. `title` is a
 path or `{"derived": "name"}`; without it the record's label is used.
 
 A **part**: `{"field": "/p" | "derived": "name" | "flags": "<facet id>", "widget": "…", "options": {…}, "label", "roles"}`.
@@ -200,7 +200,7 @@ A **part**: `{"field": "/p" | "derived": "name" | "flags": "<facet id>", "widget
 `lines` show `label : value` unless `options.nolabel`. A **long list colour** (`colors` on a field with many values)
 only names the values that get a colour; every other value takes `default`.
 
-An **action**: `{"action": "open"}`, `{"action": "favorite"}`, `{"workflow": "<publication>", "var": "<variable>", "single": true,
+An **action**: `{"action": "open"}`, `{"action": "favorite"}`, `{"action": "play", "field": "/video", "label"}` (1.36.0: plays the file of a media field of the Digital Asset Manager, or of a text holding an address, in a window over the page: a video, a sound or a picture by the file's extension; with a `cover` image, a click on the picture plays it too; no button when the record has no file or the user may not read the field), `{"workflow": "<publication>", "var": "<variable>", "single": true,
 "label", "cond", "roles"}` (asks for confirmation, launches as the user with the record's XPath in `var`, opens the first
 task; same rules as the form's Actions block), `{"service": "<module>@<Service>", "label"}`,
 `{"action": "linked", "association": "/contacts" | "table" + "fk", "count": "<count computed value>", "hideWhenNone": true, "label", "cond"}`

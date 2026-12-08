@@ -255,7 +255,7 @@ final class OrgChart
 	}
 
 	/** The JavaScript of EBX's standard preview button on the record: its modal pop-up, a sub-session of this form (documented API). */
-	private static String preview(final RenderContext rc, final UIFormPaneWriter w, final Adaptation pRecord)
+	static String preview(final RenderContext rc, final UIFormPaneWriter w, final Adaptation pRecord)
 	{
 		try
 		{

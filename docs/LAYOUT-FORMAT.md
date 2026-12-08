@@ -90,7 +90,8 @@ follows the record; a missing branch falls back to `tone`). A field:
 this block stands for).
 
 **`grid`**: `a` (association path), `style` (`native` or `cards`), `cardFields` (paths shown on each card), `addBtn`
-(text). Since 1.14.0 a native grid outside the first tab is lazy unless `"lazy": false`. Since 1.11.0, `lazy: true` builds the native grid only when its tab is first opened, in a frame (module service
+(text), since 1.35.0 `open` (what a click on a card does: `popup`, default, opens the row in EBX's modal pop-up over
+the form, closing it comes back to the form; `newTab`; `none`, cards not clickable). Since 1.14.0 a native grid outside the first tab is lazy unless `"lazy": false`. Since 1.11.0, `lazy: true` builds the native grid only when its tab is first opened, in a frame (module service
 `LayoutGrid`), and `height` (pixels, default 460) is its height until the frame fits its content.
 
 **`map`**: `lat`, `lng` (paths), `tall` (larger map), and since 1.7.0 `address` (paths, in order: number, street,

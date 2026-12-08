@@ -311,7 +311,7 @@ a.hp-tile:hover{border-color:var(--hp-accent);box-shadow:0 6px 18px rgba(127,23,
 .ld-app .hp-canvas{container:hp / inline-size}
 
 /* EBX's own stylesheet (ebx_styles.css) sets every heading to font-weight:normal */
-.hp-page h1,.hp-page h2,.hp-page h3,.hp-page h4{cursor:auto}
+.hp-page h1,.hp-page h2,.hp-page h3,.hp-page h4{cursor:auto;padding:0}   /* 1.36.0: the perspective theme pads every h2 (16px 25px) */
 .hp-page .hp-h{font-weight:700}.hp-page .hp-hd h3{font-weight:600}.hp-page .hp-qc h4{font-weight:700}
 /* the user's own page */
 .hp-editbar .hp-mine{white-space:nowrap;margin-right:auto;align-self:center;font-family:'Work Sans',system-ui,sans-serif;font-size:12px;font-weight:600;color:#5B12C7;background:#F1E8FF;border-radius:999px;padding:5px 12px;box-shadow:0 4px 14px rgba(23,32,51,.08)}
