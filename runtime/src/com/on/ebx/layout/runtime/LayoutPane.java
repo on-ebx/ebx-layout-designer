@@ -862,15 +862,20 @@ final class LayoutPane implements UIFormPane
 			else
 			{
 				w.add("<div class=\"ldf-cards\">");
+				// 1.35.0: a card opens its row, in EBX's modal pop-up over the form by default ("open": "popup"), in a new tab
+				// ("newTab"), or not at all ("none")
+				final String open = b.path("open").asText("popup");
 				for (final Adaptation r : rows)
 				{
-					w.add("<div class=\"ldf-card\"><b>").add(LayoutPane.esc(r.getLabel(this.rc.locale))).add("</b>");
+					final String attrs = "none".equals(open) ? null : this.cardLink(w, r, open);
+					w.add(attrs == null ? "<div class=\"ldf-card\">" : "<a class=\"ldf-card ldf-card-open\" " + attrs + ">")
+						.add("<b>").add(LayoutPane.esc(r.getLabel(this.rc.locale))).add("</b>");
 					final String sub = this.cardDetail(r, b);
 					if (!sub.isEmpty())
 					{
 						w.add("<div class=\"ldf-s\">").add(LayoutPane.esc(sub)).add("</div>");
 					}
-					w.add("</div>");
+					w.add(attrs == null ? "</div>" : "</a>");
 				}
 				w.add("</div>");
 			}
@@ -949,6 +954,24 @@ final class LayoutPane implements UIFormPane
 			LoggingCategory.getKernel().warn("[layout-designer] lazy grid not prepared, drawn at once: " + ex);
 			return null;
 		}
+	}
+
+	/**
+	 * The attributes of the link that opens a card's row: EBX's modal pop-up over the form (a sub-session, the standard
+	 * preview button's command; closing it comes back to the form) for "popup", else a new tab; null when no address can be
+	 * built for the row.
+	 */
+	private String cardLink(final UIFormPaneWriter w, final Adaptation r, final String pOpen)
+	{
+		final String url = MoreBlocks.recordUrl(this.rc, r);
+		if (url == null || url.isEmpty())
+		{
+			return null;
+		}
+		final String js = "newTab".equals(pOpen) ? null : OrgChart.preview(this.rc, w, r);
+		final String title = " title=\"" + LayoutPane.esc(RuntimeText.get("openRow", this.rc.locale)) + "\"";
+		return js == null ? "href=\"" + LayoutPane.esc(url) + "\" target=\"_blank\" rel=\"noopener\"" + title
+			: "href=\"" + LayoutPane.esc(url) + "\" onclick=\"" + LayoutPane.esc(js) + ";return false;\"" + title;
 	}
 
 	/** The fields listed in the block's "cardFields", formatted, on one line. */

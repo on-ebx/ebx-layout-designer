@@ -81,6 +81,8 @@ final class Css
 		+ ".ldf-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:8px}"
 		+ ".ldf-card{border:1px solid #E2DEE6;border-radius:10px;padding:10px 12px;min-width:0}.ldf-card.ldf-warn{border-color:#F5C26B;background:#FFF7E6}"
 		+ ".ldf-card b{color:#07073C;overflow-wrap:anywhere}.ldf-card .ldf-s{color:#6B6575;margin-top:2px;font-size:12px;overflow-wrap:anywhere}"
+		+ "a.ldf-card-open{display:block;color:inherit;text-decoration:none;cursor:pointer;transition:border-color .15s,box-shadow .15s}"
+		+ "a.ldf-card-open:hover,a.ldf-card-open:focus-visible{border-color:var(--ldf-main,#7F17FF);box-shadow:0 1px 6px rgba(7,7,60,.12);outline:none}"
 		+ ".ldf-manage>summary{cursor:pointer;color:var(--ldf-focus,#5B12C7);font-weight:600;font-size:12px;margin:4px 0}"
 		+ ".ldf-map{height:var(--ldf-map-h,360px);border-radius:10px;overflow:hidden;border:1px solid #E2DEE6;position:relative;background:#E3ECF1}"
 		+ ".ldf-map iframe{border:0;width:100%;height:100%}"
