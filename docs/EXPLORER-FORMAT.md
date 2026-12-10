@@ -1,4 +1,4 @@
-# Explorer format (1.16.0, last changed in 1.29.0)
+# Explorer format (1.16.0, last changed in 1.37.0)
 
 An **explorer** is a search page over one table: a search box, facets, tiles, a sort, and one card per record. It is
 drawn in the Layout Designer (*Design the explorer*) and stored as JSON in the table `ExplorerLayout` of the dataset
@@ -148,11 +148,43 @@ address (`url`: this server's `/…` in the same tab, `https://…` in a new one
 
 `actions` (1.29.0): the **Actions** menu of the page, the counterpart of a table view's Actions menu. Each entry is a
 service of the table: a module's (`module@Service`) or one of EBX's own (`@exportToCSV`, `@importFromCSV`, `@exportToXML`,
-`@importFromXML`, `@validation`, `@compare`, `@massUpdate`, `@massdelete`, `@viewHistory`). An entry shows only to the
+`@importFromXML`, `@validation`, `@compare`). An entry shows only to the
 users EBX lets run that service on the table (`SessionPermissions.getTableActionPermissionForService`), and to its `roles`
 when it names some. The service opens in EBX's pop-up, on the table **as the page filters it** (search, tile, facets) when
 that filter can be written as an XPath predicate, as from a filtered table view; on the whole table when it cannot (a
-condition on a computed value, the "in force on" date) or when the entry says `"filtered": false`.
+condition on a computed value, the "in force on" date) or when the entry says `"filtered": false`. `@massUpdate`,
+`@massdelete` and `@viewHistory` are never shown: EBX's Javadoc says they cannot be called from a web component (the
+check warns).
+
+`autoActions` (1.37.0; 1.37.1): `true`, or `{"exclude": ["@importFromXML", "module@Service"]}`. Since 1.37.1 the
+explorer shows, at its top, **EBX's own Actions menu for the table** (`UserServiceDisplayConfigurator.setToolbar` with a
+programmatic toolbar): EBX's services without group and its *Import / Export* sub-menu (EBX decides which apply to the
+table and to the user, as on a table view), then one sub-menu per module: the service group a module registers
+(Connectors, Layout Designer, Data Catalog, MDM Factory, Agents, PIM, Privacy, Tiers: EBX draws it with its own label),
+otherwise the module's services as EBX lists them for perspectives (a sub-menu named after the module; EBX resolves each
+item's permission), then the services without group of the add-ons (Match and Merge, Data Exchange, Insight…). A service
+opened from this menu runs in the workspace, as from a table view: its *Close* leads to the table view, not back to the
+explorer. The explorer's own pages and `exclude` are left out. The page's own menu then keeps the records ticked and the
+entries of `actions` (which keep their filter and pop-up). In 1.37.0 the page drew a flat list instead; it lost the
+groups and the add-on services, and its exports took the whole table.
+
+`selection` (1.37.0; export 1.37.1): `true`, or `{"max": 500, "exclude": ["delete"]}`. Each card gets a box to tick (and the bar one for
+the records shown); the ticked records are kept per user for the browser tab, at most `max` (1 to 1,000, 500 by
+default). Once every card shown is ticked, the page offers to tick every record the filters keep, up to `max` (1.37.2:
+the server answers their keys). The page's menu, and with `autoActions` a *Records ticked* sub-menu of EBX's own Actions
+menu (1.37.2), then offer, for the records ticked (1.37.2: also Data Exchange's Excel and CSV exports when installed,
+opened on the table filtered on the keys ticked; their keys can be listed in `exclude`): `open` (one), `duplicate` (one: EBX's `@duplicate`,
+when the user may create and duplicate), `compare` (two: EBX's comparison of two records, `compareSelectionWithEntity`),
+`export` (any number, 1.37.1: a CSV file of the records ticked written by the explorer: one column per field the user may
+read, its label as heading, values as EBX writes them in XML, a value hidden on one record left empty, semicolons, UTF-8
+with a byte order mark, a leading `= + - @` neutralised), `delete` (any number: the page asks for confirmation, then the explorer's own delete request looks each record up again,
+checks `getOccurrenceActionPermissionToDelete` and deletes it in its own procedure under the user's session, so that
+EBX's permissions, triggers and constraints apply and one refusal does not undo the others; each refusal is named).
+`exclude` leaves any of the five out. An entry of the menu that is `filtered` and names a **module's** service gets the
+**records ticked** (an XPath predicate on the key) instead of the page's filter; when that predicate would be too long
+for the address, the page says so and opens nothing (never the whole table instead). EBX's own services (`@…`) never get
+the records ticked: EBX's built-in services reference gives the export's `xpath` as "a valid absolute location path of a
+table", and its screen announces the export of the whole table even when the address carries a predicate.
 
 ### Card
 

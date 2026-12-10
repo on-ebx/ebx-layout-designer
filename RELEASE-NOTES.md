@@ -1,5 +1,74 @@
 # Layout Designer for ON EBX: release notes
 
+## 1.37.3 (2026-12-10)
+
+Module classes and page files: no data model change, no runtime jar change. Replace the module and restart ON EBX.
+
+- **Explorer: the box that ticks the records says what it does.** A plain box in the bar was not read as "tick all": it
+  is now named *Tick all* (*Untick all* once every record shown is ticked), shows a dash when only some are ticked, and
+  has a menu ▾ with *This page (48)*, *All records (628)* (or *The first 500 (of N)*) and *None*. Unticking it unticks
+  every record, not only those of the page.
+- **Explorer: EBX's Actions menu as a table view shows it.** Opened from the explorer, EBX listed services a table
+  view's own menu does not show: Match and Merge's legacy services (*[Deprecated] Run match*, *Change state*, *Validate
+  matching table*, *Merge*, a second *Purge old results*, three *Validate groups*), its merge (it needs records selected
+  in a table view) and Data Exchange's earlier export and import services twice. They are left out.
+- **Explorer: Match and Merge on one record ticked.** With exactly one record ticked, *Records ticked* offers *Metadata*,
+  *Manage group* and *View lineage* (opened on that record). Opened on several records they refuse, as on a table view.
+
+## 1.37.2 (2026-12-09)
+
+Module classes and page files: no data model change, no runtime jar change. Replace the module and restart ON EBX.
+
+- **Explorer designer: the bottom of the side panels is reachable again.** In a perspective, EBX lays its button bar
+  (*Close*) over the bottom of the page; the palette and the settings panel were sized on the whole window, so their
+  last settings (the explorer's state, *Turn off*, *Delete the explorer*…) stayed under that bar. The page now measures
+  the room EBX leaves it and keeps clear of the bar.
+- **Explorer: the records ticked in EBX's Actions menu.** With the Actions menu filled like a table view's and tick boxes
+  on the cards, EBX's menu at the top gets a *Records ticked* sub-menu (open, duplicate, compare, export as CSV, delete),
+  the same entries as the page's own menu, which stays: one menu is enough to act on a selection.
+- **Explorer: Data Exchange's exports on the records ticked.** EBX passes no selection to a service; it can only open it
+  on the table filtered by an XPath predicate. Data Exchange's Excel export (the new and the earlier add-on) and its CSV
+  export honour that filter: they are offered in *Records ticked* (EBX's menu and the page's), opened on the table filtered
+  on the keys of the records ticked. The other entries of EBX's Actions menu act on the whole table, as on a table view
+  without selection; under the bar, a line says so as soon as a record is ticked. EBX's own exports (CSV, XML) ignore the
+  filter and are not offered there.
+- **Explorer: tick every record the filters keep.** The box of the bar ticks the cards shown (one page, 48 by default);
+  once they are all ticked, the band offers *Tick all N records*, the records the search, facets and tile keep, up to
+  the selection's maximum (500 by default; above it, *Tick the first 500*).
+- **Explorer designer, window under 1,200 px wide:** the settings panel moves under the preview instead of across the
+  whole width, where the palette, which stays in view while scrolling, covered it.
+
+## 1.37.1 (2026-12-09)
+
+Module classes and page files: no data model change, no runtime jar change. Replace the module and restart ON EBX.
+
+- **The explorer shows EBX's own Actions menu** (header setting `autoActions`): the menu EBX builds for the table, with
+  the groups of a table view: EBX's services, *Import / Export*, one sub-menu per module (Match and Merge, Data Exchange,
+  Insight, Connectors, Layout Designer…). In 1.37.0 the page drew a flat list built from the services offered to
+  perspectives: the groups were lost, and the add-ons' services (Match and Merge, Data Exchange, Insight…) were missing.
+  A service opened from this menu runs in place of the explorer; its *Close* leads to the table view.
+- **Export the records ticked (CSV).** In 1.37.0 the exports of the menu took the whole table: EBX's export services
+  take a table, never a selection. The menu of the records ticked now writes them itself, with the user's rights.
+- **The page's own menu holds the records ticked** (*Records ticked (n)*) and the entries written by hand.
+- **Designer: a *Header bar* panel.** The create button, the Actions menu, the tick boxes and the links had their
+  settings at the bottom of the *Search* panel; a click on the bar above the cards, or the getting-started step
+  *Actions menu and tick boxes*, now opens them.
+
+## 1.37.0 (2026-12-09)
+
+Module classes and page files: no data model change, no runtime jar change. Replace the module and restart ON EBX.
+
+- **The explorer's Actions menu can be filled like a table view's.** New header setting `autoActions` (designer:
+  *Actions menu filled like a table view*): export and import (CSV, XML), validation of the table, then the services
+  of the modules that EBX lets the user run on this table, without writing them one by one. Entries written by hand are
+  added after, or replace the automatic entry of the same service; `exclude` leaves services out.
+- **Records can be ticked on the cards.** New header setting `selection` (designer: *Tick boxes on the cards*): a box on
+  each card and one for the records shown; the Actions menu then opens or duplicates one record, compares two, deletes
+  the records ticked (confirmation in the page, each record checked again and deleted under the user's own
+  permissions), and hands the records ticked to the module services written by hand "on the records the page filters".
+- **`@massUpdate`, `@massdelete` and `@viewHistory` are no longer proposed** for the Actions menu: EBX's Javadoc says they
+  cannot be called from a web component, so such an entry never showed. The check now warns about them.
+
 ## 1.36.0 (2026-12-08)
 
 Module classes and page files: no data model change, no runtime jar change. Replace the module and restart ON EBX.

@@ -327,10 +327,30 @@ then **Actions › Design the explorer** (or *The explorer* in the form designer
   arrows on the opened record* (search panel, under the page header) to open the record alone, as before.
 - **Actions menu** (1.29.0; search panel, *Actions menu (services of the table)*): each entry names a service of the
   table, a module's (`module@Service`) or one of EBX's own (`@exportToCSV`, `@importFromCSV`, `@exportToXML`,
-  `@importFromXML`, `@validation`, `@compare`, `@massUpdate`, `@viewHistory`…), with a label and, if needed, the roles
-  that see it. The page lists them under **Actions**, each only for the users EBX lets run that service on the table;
-  the service opens in a pop-up. *On the records the page filters* hands it the table filtered like the page when the
-  filter can be written in XPath, else the whole table; what the service does with that filter is its own business.
+  `@importFromXML`, `@validation`, `@compare`…), with a label and, if needed, the roles that see it. The page lists them
+  under **Actions**, each only for the users EBX lets run that service on the table; the service opens in a pop-up.
+  *On the records the page filters* hands it the table filtered like the page when the filter can be written in XPath,
+  else the whole table; what the service does with that filter is its own business. `@massUpdate`, `@massdelete` and
+  `@viewHistory` cannot be opened from a page (EBX's Javadoc): an entry for them is never shown.
+- **EBX's Actions menu, as on a table view** (1.37.0, redone in 1.37.1; panel *Header bar*, click the bar above the
+  cards): at the top of the explorer, the Actions menu EBX builds for the table, with the same groups as a table view:
+  EBX's services, *Import / Export* (the whole table), one sub-menu per module (Match and Merge, Data Exchange,
+  Connectors, Layout Designer…), each shown only to who EBX lets run it. A service opened from it runs in place of the
+  explorer; its *Close* leads to the table view. The entries written by hand stay in the page's own menu.
+  `autoActions: {"exclude": [...]}` in the JSON leaves services out.
+- **Tick boxes on the cards** (1.37.0; *Tick boxes on the cards*): each card gets a box, the bar a *Tick all* box (a dash when some
+  are ticked; its menu ▾: this page, all records, none, 1.37.3), and a band says how many records are ticked (*Untick all*). Once every card shown is ticked, the band offers
+  *Tick all N records*: every record the filters keep, up to the maximum (1.37.2). The page's menu, and a *Records
+  ticked* sub-menu of EBX's own Actions menu (1.37.2), then act on them (with Data Exchange installed, its Excel and CSV
+  exports too, opened on the records ticked; the other entries of EBX's menu act on the whole table, which a line under
+  the bar recalls): *Open the
+  record* and *Duplicate the record* (one ticked), *Compare the two records* (two ticked, EBX's comparison screen), *Export the records ticked (CSV)* (1.37.1),
+  *Delete…* (asks for confirmation; each record is looked up again and deleted under the user's own permissions, with
+  EBX's triggers and constraints, and a refusal is named without undoing the others), and an entry written by hand for
+  a module's service *on the records the page filters* gets the records ticked instead of the page's filter. EBX's own
+  services (export, import, validation) and the modules' services added automatically open on the table, never on the
+  records ticked: EBX documents the export's `xpath` as a table, and its screen says it exports the whole table. 500
+  records at most (`selection.max`); the ticked records follow the user from one page or filter to the next.
 - **Views** (1.29.0): with a banner image (*cover*), the image becomes a side image in wide cards and a thumbnail in
   the list.
 - **Freshness** (explorer settings): *On demand* (default) shares the computed results and keeps them until someone

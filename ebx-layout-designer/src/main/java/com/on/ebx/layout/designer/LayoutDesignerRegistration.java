@@ -21,6 +21,8 @@ public final class LayoutDesignerRegistration extends ModuleRegistrationListener
 		super.handleRepositoryStartup(pContext);
 		// the kernel log: a module's own logging category is written nowhere on a default installation
 		Installer.install(pContext.getRepository(), pContext.createSystemUserSession("layout-designer"), pContext.getModuleName(), LoggingCategory.getKernel());
+		// the explorer's automatic Actions menu reads the services EBX knows with the module's own EBX session (1.37.0)
+		ServiceCatalog.setSession(pContext.createSystemUserSession("layout-designer-services"));
 		// promotion between environments (contract ebx-promotion.provider 1.0.0, hosted by ebx-connectors' screens)
 		if (PromotionProvider.enabled())
 		{

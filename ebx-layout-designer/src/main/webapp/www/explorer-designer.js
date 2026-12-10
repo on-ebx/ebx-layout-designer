@@ -25,7 +25,10 @@ const C = {
  mode:['Mode','Mode'], design:['Concevoir','Design'], preview:['Aperçu','Preview'], undo:['Annuler','Undo'], code:['</> Code','</> Code'], save:['Enregistrer','Save'], help:['Aide','Help'],
  open:['Ouvrir l’explorateur','Open the explorer'], openTip:['Ouvre la page enregistrée dans un nouvel onglet','Opens the saved page in a new tab'],
  dirty:['Non enregistré','Not saved'], saved:['Enregistré','Saved'], neverSaved:['Pas encore enregistré','Not saved yet'], inactive:['désactivé','turned off'],
- start:['Pour bien démarrer','Getting started'], suggest:['Partir d’une suggestion','Start from a suggestion'], reset:['Repartir de zéro','Start from scratch'], resetSure:['Confirmer : tout effacer','Confirm: clear everything'],
+ start:['Pour bien démarrer','Getting started'],
+ headerZ:['Barre d’en-tête','Header bar'], headerD:['Ce qui est au-dessus des cartes : bouton de création, menu Actions comme sur une vue table, cases à cocher sur les cartes, liens.','What sits above the cards: create button, Actions menu as on a table view, tick boxes on the cards, links.'],
+ headerTry:['Cliquer ici pour le menu Actions et les cases à cocher','Click here for the Actions menu and the tick boxes'], stHeader:['Menu Actions et cases à cocher','Actions menu and tick boxes'],
+ hActionsPv:['Actions','Actions'], hCreatePv:['Créer','Create'], suggest:['Partir d’une suggestion','Start from a suggestion'], reset:['Repartir de zéro','Start from scratch'], resetSure:['Confirmer : tout effacer','Confirm: clear everything'],
  stFacet:['Une facette','A facet'], stFlags:['Des drapeaux','Flags'], stTile:['Une tuile','A tile'], stCard:['Une carte complète','A full card'], stWidget:['Un widget choisi','A widget chosen'], stSearch:['La recherche','Search'], stRoles:['Des droits par rôle','Per-role visibility'], stVariant:['Une variante','A variant'], stAs:['Vérifier en tant que…','Check as…'],
  palette:['Palette','Palette'], fields:['Champs','Fields'], derived:['Valeurs calculées','Computed values'], elements:['Éléments','Elements'], psearch:['Rechercher un champ, un chemin…','Search a field, a path…'], noMatch:['Aucun champ ne correspond.','No field matches.'],
  derivedHint:['Une valeur calculée se lit une fois par reconstruction de l’index, jamais par carte affichée. L’ajouter quelque part la recopie dans la définition de l’explorateur.','A computed value is read once per index rebuild, never per card shown. Adding it somewhere copies it into the explorer’s definition.'],
@@ -73,6 +76,10 @@ const C = {
  userLays:['Affichages au choix de l’utilisateur','Views the user may switch to'], userLaysHint:['Deux ou plus : la page montre un bouton pour passer de l’un à l’autre ; le choix est retenu par utilisateur.','Two or more: the page shows a switch; the choice is remembered per user.'],
  aLinked:['Fiches liées','Linked records'], linkedD:['Ouvre la table liée d’EBX filtrée sur cette fiche. Le nombre s’affiche sur le bouton ; sans fiche liée, le bouton est masqué.','Opens EBX’s linked table filtered on this record. The count shows on the button; with no linked record, the button is hidden.'], hideNone:['Masquer quand il n’y en a aucune','Hide when there is none'],
  groupBy:['Grouper par','Group by'], groupEmpty:['Titre du groupe sans valeur','Heading of the group without a value'], noGroupVal:['(vide)','(empty)'], noGroupBy:['(pas de groupes)','(no groups)'], groupHint:['Chaque groupe a son titre et son nombre de fiches ; le tri choisi s’applique dans chaque groupe.','Each group has a heading and its record count; the chosen sort applies inside each group.'],
+ hAuto:['Menu Actions d’EBX, comme sur une vue table','EBX’s Actions menu, as on a table view'],
+ hAutoHint:['En haut de l’explorateur, le menu Actions qu’EBX construit pour la table : ses services, Import / Export (toute la table), un sous-menu par module (Match and Merge, Data Exchange, Connecteurs…), chacun montré seulement à qui EBX le permet. Les entrées ci-dessous restent dans le menu de la page.','At the top of the explorer, the Actions menu EBX builds for the table: its services, Import / Export (the whole table), one sub-menu per module (Match and Merge, Data Exchange, Connectors…), each shown only to who EBX lets run it. The entries below stay in the page’s own menu.'],
+ hSel:['Cases à cocher sur les cartes','Tick boxes on the cards'],
+ hSelHint:['Un menu « Fiches cochées » apparaît dès qu’une fiche est cochée : ouvrir ou dupliquer une fiche, comparer deux fiches, exporter les fiches cochées en CSV, supprimer (chaque fiche contrôlée sous les droits de l’utilisateur) ; les entrées « sur les fiches filtrées » ci-dessous reçoivent les fiches cochées.','A “Records ticked” menu appears as soon as a record is ticked: open or duplicate one, compare two, export the records ticked as CSV, delete (each record checked under the user’s permissions); the entries “on the records the page filters” below get the records ticked.'],
  header:['En-tête de la page','Page header'], hCreate:['Bouton de création (formulaire EBX, si l’utilisateur peut créer)','Create button (EBX form, when the user may create)'], hLinks:['Liens','Links'], hAddLink:['+ Lien','+ Link'],
  hActs:['Menu Actions (services de la table)','Actions menu (services of the table)'], hAddAct:['+ Action','+ Action'], haSvc:['Service (module@Service, @exportToCSV…)','Service (module@Service, @exportToCSV…)'],
  haFiltered:['Sur les fiches filtrées par la page','On the records the page filters'], haHint:['Chaque entrée n’est montrée qu’aux utilisateurs qu’EBX autorise à lancer le service sur cette table. Le service s’ouvre dans une fenêtre ; il reçoit la table filtrée comme la page quand le filtre peut s’écrire en XPath, sinon la table entière.','Each entry shows only to users EBX lets run the service on this table. The service opens in a pop-up; it receives the table filtered like the page when the filter can be written in XPath, else the whole table.'],
@@ -620,8 +627,11 @@ function renderCanvas(){
   fs.forEach(fc => checked(fc).forEach(v => chips.push(`<button type="button" class="chip" data-unsel="${esc(fc.id)}" data-v="${esc(v)}">${esc(facetLab(fc, v))} ✕</button>`)));
   if (S.tile){ const tt = findTile(S.tile); if (tt) chips.push(`<button type="button" class="chip" data-untile="1">${esc(T(tt.label))} ✕</button>`); }
   const sorts = sortsOf(), si = Math.min(S.sort, Math.max(0, sorts.length - 1)), so = sorts[si];
-  h += `<div class="xbar"><span class="xcount">${esc(fmtN(rows.length))} ${esc(c('records'))} <span class="hint">/ ${esc(fmtN(rows0.length))}</span></span>`
-    + (sorts.length > 1 ? `<select aria-label="${esc(c('aSort'))}" id="ldx-sortsel">${sorts.map((s, i) => `<option value="${i}"${i === si ? ' selected' : ''}>${esc(T(s.label) || labelOf(refOf(s)))} ${s.dir === 'desc' ? '↓' : '↑'}</option>`).join('')}</select>` : '') + '</div>';
+  const hdr = X.header || {}, hacts = hdr.autoActions || (hdr.actions || []).length;
+  h += zone('header', null, c('headerZ'), `<div class="xbar">${hdr.selection ? `<span class="hpv" title="${esc(c('hSel'))}">☐</span>` : ''}<span class="xcount">${esc(fmtN(rows.length))} ${esc(c('records'))} <span class="hint">/ ${esc(fmtN(rows0.length))}</span></span>`
+    + (sorts.length > 1 ? `<select aria-label="${esc(c('aSort'))}" id="ldx-sortsel">${sorts.map((s, i) => `<option value="${i}"${i === si ? ' selected' : ''}>${esc(T(s.label) || labelOf(refOf(s)))} ${s.dir === 'desc' ? '↓' : '↑'}</option>`).join('')}</select>` : '')
+    + (hacts ? `<span class="hpv">${esc(c('hActionsPv'))} ▾</span>` : '') + (hdr.create ? `<span class="hpv">+ ${esc(c('hCreatePv'))}</span>` : '')
+    + (dm && !hacts && !hdr.selection ? `<span class="hint">${esc(c('headerTry'))}</span>` : '') + '</div>');
   if (chips.length) h += '<div class="chips">' + chips.join('') + '</div>';
   if (so){ const r = refOf(so), dir = so.dir === 'desc' ? -1 : 1;
     rows = rows.map(row => ({row, v:rv(row, r)})).sort((a, b) => { if (!a.v && !b.v) return 0; if (!a.v) return 1; if (!b.v) return -1; const x = numOf(a.v), y = numOf(b.v); return dir * (x != null && y != null && kindOf(r) !== 'text' ? x - y : String(a.v.l).localeCompare(String(b.v.l), lang)); }).map(x => x.row); }
@@ -630,7 +640,7 @@ function renderCanvas(){
   h += zone('card', null, c('card'), rows.length ? grid + (rows.length > ps ? `<p class="hint">${esc(c('moreCards', fmtN(rows.length - ps)))}</p>` : '') : `<p class="hint">${esc(ROWS.length ? c('noRecord') : c('emptySample'))}</p>`);
   h += '</div></div>';
   const cv = $('#ldx-canvas'); cv.className = 'canvas ' + (dm ? 'design' : 'preview'); cv.innerHTML = h;
-  const names = {tiles:c('tiles'), tile:c('tile'), facets:c('facets'), facet:c('facet'), card:c('cardShort'), part:c('part'), pill:c('pill'), gauge:c('gauge'), image:c('image'), action:c('action'), search:c('searchZ'), variant:c('variant')};
+  const names = {tiles:c('tiles'), tile:c('tile'), facets:c('facets'), facet:c('facet'), card:c('cardShort'), part:c('part'), pill:c('pill'), gauge:c('gauge'), image:c('image'), action:c('action'), search:c('searchZ'), header:c('headerZ'), variant:c('variant')};
   $('#ldx-selname').textContent = dm ? c('selected', names[S.pick.k] || '') : '';
   $('#ldx-cbar-hint').textContent = dm ? c('hintDesign') : c('hintPreview');
 }
@@ -986,14 +996,18 @@ function renderInspector(){
     const gref = X.group ? refOf(X.group) : '';
     h += `<div class="sechd">${esc(c('groupBy'))}</div><select data-groupby="1" aria-label="${esc(c('groupBy'))}"><option value="">${esc(c('noGroupBy'))}</option>${refOptions(gref, r => kindOf(r) === 'list' && meta(r).t !== 'list')}</select><div class="hint">${esc(c('groupHint'))}</div>`;
     if (X.group) h += `<div class="fld"><span class="l">${esc(c('groupEmpty'))}</span>${locIn(X.group, 'emptyLabel', c('noGroupVal'))}</div>`;
+    h += `<div class="where">${esc(c('permSearch'))}</div>`;
+  } else if (p.k === 'header'){
     const hd = X.header || {};
-    h += `<div class="sechd">${esc(c('header'))}</div><label class="chk"><input type="checkbox" data-hcreate="1"${hd.create ? ' checked' : ''}>${esc(c('hCreate'))}</label>`;
+    h += `<h3>${esc(c('headerZ'))}</h3><div class="where">${esc(c('headerD'))}</div><label class="chk"><input type="checkbox" data-hcreate="1"${hd.create ? ' checked' : ''}>${esc(c('hCreate'))}</label>`;
     h += `<label class="chk"><input type="checkbox" data-hnav="1"${X.card && X.card.recordNavigation === false ? '' : ' checked'}>${esc(c('hNav'))}</label>`;
+    h += `<label class="chk"><input type="checkbox" data-hauto="1"${hd.autoActions ? ' checked' : ''}>${esc(c('hAuto'))}</label><div class="hint">${esc(c('hAutoHint'))}</div>`;
+    h += `<label class="chk"><input type="checkbox" data-hsel="1"${hd.selection ? ' checked' : ''}>${esc(c('hSel'))}</label><div class="hint">${esc(c('hSelHint'))}</div>`;
     h += `<div class="sechd">${esc(c('hActs'))}</div>` + (hd.actions || []).map((a, i) => `<div class="rule">${locIn(a, 'label', a.service || '')}`
       + `<input type="text" list="ldx-svc-keys" data-ha="${i}|service" value="${esc(a.service || '')}" placeholder="${esc(c('haSvc'))}" aria-label="${esc(c('haSvc'))}">`
       + `<label class="chk"><input type="checkbox" data-hafilt="${i}"${a.filtered === false ? '' : ' checked'}>${esc(c('haFiltered'))}</label>`
       + `${rolesEd(a)}<button type="button" class="btn tiny ghost danger" data-harm="${i}">${esc(c('remove'))}</button></div>`).join('');
-    h += `<datalist id="ldx-svc-keys">${['@exportToCSV', '@importFromCSV', '@exportToXML', '@importFromXML', '@validation', '@compare', '@massUpdate', '@massdelete', '@viewHistory'].map(k => `<option value="${k}"></option>`).join('')}</datalist>`;
+    h += `<datalist id="ldx-svc-keys">${['@exportToCSV', '@importFromCSV', '@exportToXML', '@importFromXML', '@validation', '@compare'].map(k => `<option value="${k}"></option>`).join('')}</datalist>`;
     h += `<button type="button" class="btn tiny ghost" data-haadd="1">${esc(c('hAddAct'))}</button><div class="hint">${esc(c('haHint'))}</div>`;
     h += `<div class="sechd">${esc(c('hLinks'))}</div>` + (hd.links || []).map((l, i) => `<div class="rule">${locIn(l, 'label', l.table || l.url || '')}`
       + `<input type="text" data-hl="${i}|table" value="${esc(l.table || '')}" placeholder="/root/…" aria-label="${esc(c('hlTable'))}" title="${esc(c('hlTable'))}">`
@@ -1002,7 +1016,6 @@ function renderInspector(){
       + `<input type="text" data-hl="${i}|url" value="${esc(l.url || '')}" placeholder="${esc(c('hlUrl'))}" aria-label="${esc(c('hlUrl'))}">`
       + `${rolesEd(l)}<button type="button" class="btn tiny ghost danger" data-hlrm="${i}">${esc(c('remove'))}</button></div>`).join('');
     h += `<button type="button" class="btn tiny ghost" data-hladd="1">${esc(c('hAddLink'))}</button>`;
-    h += `<div class="where">${esc(c('permSearch'))}</div>`;
   } else if (p.k === 'variant'){
     const V = D.variants[vi];
     h += `<h3>${esc(c('variant'))} · ${esc(T(V.name))}</h3><div class="where">${esc(c('variantD'))}</div>`;
@@ -1045,6 +1058,7 @@ function renderSteps(){
     [X.card.subtitle.length + X.card.tags.length + X.card.kpis.length > 1, c('stCard'), 'card'],
     [anyW, c('stWidget'), 'card'],
     [X.search.fields.length > 1, c('stSearch'), 'search'],
+    [!!((X.header || {}).autoActions || (X.header || {}).selection), c('stHeader'), 'header'],
     [anyRoles, c('stRoles'), 'card'],
     [D.variants.length > 1, c('stVariant'), 'variant'],
     [S.triedAs, c('stAs'), 'as']
@@ -1335,6 +1349,8 @@ root.addEventListener('change', e => {
   if (t.matches('[data-clays]')){ snap(); const cd = X.card, set = new Set(Array.isArray(cd.layouts) ? cd.layouts : []); if (t.checked) set.add(t.dataset.clays); else set.delete(t.dataset.clays); cd.layouts = ['vertical','horizontal','compact'].filter(x => set.has(x)); if (cd.layouts.length && cd.layouts.indexOf(cd.layout || 'vertical') < 0) cd.layout = cd.layouts[0]; if (!cd.layouts.length) delete cd.layouts; return commit(''); }
   if (t.matches('[data-ahide]')){ snap(); X.card.actions[S.pick.i].hideWhenNone = t.checked; return commit(''); }
   if (t.matches('[data-groupby]')){ snap(); if (t.value){ useRef(t.value); X.group = Object.assign({}, X.group || {}); setRef(X.group, t.value); } else delete X.group; return commit(''); }
+  if (t.matches('[data-hauto]')){ snap(); X.header = Object.assign({}, X.header || {}); if (t.checked) X.header.autoActions = true; else delete X.header.autoActions; return commit(''); }
+  if (t.matches('[data-hsel]')){ snap(); X.header = Object.assign({}, X.header || {}); if (t.checked) X.header.selection = true; else delete X.header.selection; return commit(''); }
   if (t.matches('[data-hcreate]')){ snap(); X.header = Object.assign({}, X.header || {}); if (t.checked) X.header.create = true; else delete X.header.create; return commit(''); }
   if (t.matches('[data-ha]')){ snap(); const [i, k] = t.dataset.ha.split('|'); X.header.actions[+i][k] = t.value.trim(); return commit(''); }
   if (t.matches('[data-hafilt]')){ snap(); const a = X.header.actions[+t.dataset.hafilt]; if (t.checked) delete a.filtered; else a.filtered = false; return commit(''); }
@@ -1520,4 +1536,31 @@ root.innerHTML = `<div class="wrap" id="ldx-main">
 root.querySelector('#ldx-ask').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ldx-ask-in'){ e.preventDefault(); $('#ldx-ask-ok').click(); } });
 useDerivedOf(D.variants);
 renderAll();
+
+/* ================ the room EBX leaves us ================
+   The page sits in EBX's own scrolling box (ebx_WorkspaceFormBody); in a perspective, EBX's button bar
+   (ebx_WorkspaceFormFooter, "Close") is laid OVER the bottom of that box. The side panels stick at the top
+   and size on the viewport: their last settings went under that bar. Measure what is really visible. */
+function fitToEbx(){
+  let box = root.parentElement;
+  while (box && box !== document.body){ const o = getComputedStyle(box).overflowY; if (o === 'auto' || o === 'scroll') break; box = box.parentElement; }
+  const top = box && box !== document.body ? box.getBoundingClientRect().top : 0;
+  let bottom = box && box !== document.body ? box.getBoundingClientRect().bottom : window.innerHeight;
+  const foot = document.getElementById('ebx_WorkspaceFormFooter');
+  let cover = 0;
+  if (foot && foot.offsetHeight){ const f = foot.getBoundingClientRect(); if (f.top < bottom && f.bottom > top){ cover = Math.max(0, Math.round(bottom - f.top)); bottom = Math.min(bottom, f.top); } }
+  const avail = Math.max(240, Math.round(Math.min(bottom, window.innerHeight) - Math.max(top, 0)));
+  root.style.setProperty('--ldx-avail', avail + 'px');
+  root.style.setProperty('--ldx-cover', cover + 'px');
+}
+let fitLater = 0;
+const fitSoon = () => { fitToEbx(); clearTimeout(fitLater); fitLater = setTimeout(fitToEbx, 250); };   // again once EBX has laid out its own boxes
+fitToEbx();
+window.addEventListener('resize', fitSoon);
+if (window.ResizeObserver){
+  const ro = new ResizeObserver(fitSoon);
+  for (let e = root.parentElement; e && e !== document.body; e = e.parentElement){ const o = getComputedStyle(e).overflowY; if (o === 'auto' || o === 'scroll'){ ro.observe(e); break; } }
+  const foot = document.getElementById('ebx_WorkspaceFormFooter'); if (foot) ro.observe(foot);
+}
+setTimeout(fitToEbx, 300); setTimeout(fitToEbx, 1500);
 })();

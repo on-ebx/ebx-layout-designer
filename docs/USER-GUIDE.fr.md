@@ -359,11 +359,31 @@ fiche).
   page) pour ouvrir la fiche seule, comme avant.
 - **Menu Actions** (1.29.0 ; panneau de recherche, *Menu Actions (services de la table)*) : chaque entrée nomme un
   service de la table, celui d’un module (`module@Service`) ou un service d’EBX (`@exportToCSV`, `@importFromCSV`,
-  `@exportToXML`, `@importFromXML`, `@validation`, `@compare`, `@massUpdate`, `@viewHistory`…), avec un libellé et, au
-  besoin, les rôles qui la voient. La page les présente sous **Actions**, chacune seulement aux utilisateurs qu’EBX
-  autorise à lancer ce service sur la table ; le service s’ouvre dans une fenêtre. *Sur les fiches filtrées par la
-  page* lui passe la table filtrée comme la page quand le filtre peut s’écrire en XPath, sinon la table entière ; ce
-  que le service fait de ce filtre lui appartient.
+  `@exportToXML`, `@importFromXML`, `@validation`, `@compare`…), avec un libellé et, au besoin, les rôles qui la voient.
+  La page les présente sous **Actions**, chacune seulement aux utilisateurs qu’EBX autorise à lancer ce service sur la
+  table ; le service s’ouvre dans une fenêtre. *Sur les fiches filtrées par la page* lui passe la table filtrée comme
+  la page quand le filtre peut s’écrire en XPath, sinon la table entière ; ce que le service fait de ce filtre lui
+  appartient. `@massUpdate`, `@massdelete` et `@viewHistory` ne s’ouvrent pas depuis une page (Javadoc d’EBX) : une
+  entrée qui les nomme n’est jamais montrée.
+- **Menu Actions d’EBX, comme sur une vue table** (1.37.0, refait en 1.37.1 ; panneau *Barre d’en-tête*, cliquer
+  sur la barre au-dessus des cartes) : en haut de l’explorateur, le menu Actions qu’EBX construit pour la table, avec
+  les mêmes groupes que la vue table : services d’EBX, *Import / Export* (toute la table), un sous-menu par module
+  (Match and Merge, Data Exchange, Connecteurs, Layout Designer…), chacun montré seulement à qui EBX le permet. Un
+  service ouvert depuis ce menu s’ouvre à la place de l’explorateur ; son *Fermer* mène à la vue table. Les entrées
+  écrites à la main restent dans le menu de la page. `autoActions: {"exclude": [...]}` dans le JSON écarte des services.
+- **Cases à cocher sur les cartes** (1.37.0 ; *Cases à cocher sur les cartes*) : chaque carte a une case, la barre une case
+  *Tout cocher* (un tiret quand une partie est cochée ; son menu ▾ : cette page, toutes les fiches, aucune, 1.37.3), et un bandeau dit combien de fiches sont cochées (*Tout décocher*). Quand toutes les
+  cartes affichées sont cochées, le bandeau propose *Cocher les N fiches* : toutes celles que gardent les filtres, dans
+  la limite du maximum (1.37.2). Le menu de la page, et un sous-menu *Fiches cochées* du menu Actions d’EBX (1.37.2),
+  agissent alors sur elles (avec Data Exchange, ses exports Excel et CSV aussi, ouverts sur les fiches cochées ; les autres
+  entrées du menu d’EBX agissent sur toute la table, ce que rappelle une ligne sous la barre) : *Ouvrir la fiche* et *Dupliquer la fiche* (une cochée), *Comparer les deux fiches* (deux
+  cochées, écran de comparaison d’EBX), *Exporter les fiches cochées (CSV)* (1.37.1), *Supprimer…* (demande confirmation ; chaque fiche est relue et supprimée sous
+  les droits de l’utilisateur, avec les triggers et contraintes d’EBX, et un refus est nommé sans annuler les autres),
+  et une entrée écrite à la main pour le service d’un module *sur les fiches filtrées par la page* reçoit les fiches
+  cochées au lieu du filtre de la page. Les services d’EBX (export, import, validation) et ceux des modules ajoutés
+  automatiquement s’ouvrent sur la table, jamais sur les fiches cochées : EBX documente le `xpath` de l’export comme une
+  table, et son écran annonce l’export de toute la table. 500 fiches au plus (`selection.max`) ; les fiches cochées
+  suivent l’utilisateur d’une page ou d’un filtre à l’autre.
 - **Affichages** (1.29.0) : avec une image en bandeau (*cover*), l’image devient une image de côté dans les cartes
   larges et une vignette dans la liste.
 - **Fraîcheur** (réglages de l’explorateur) : *À la demande* (par défaut) partage les résultats calculés et les garde

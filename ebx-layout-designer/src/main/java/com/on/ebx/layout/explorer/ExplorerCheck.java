@@ -308,9 +308,39 @@ public final class ExplorerCheck
 			{
 				this.warning(where, "\"" + service + "\" does not look like a service key (module@Service, @exportToCSV): the entry shows only when EBX knows the service.");
 			}
-			if (!a.hasNonNull("label"))
+			else if (TableActions.NOT_FROM_WEB_COMPONENT.contains(service))
+			{
+				this.warning(where, "\"" + service + "\" cannot be opened from a page (EBX's Javadoc: not callable from a web component): the entry is never shown."
+					+ ("@massdelete".equals(service) ? " To delete records, turn on \"selection\": the records ticked can be deleted." : ""));
+			}
+			if (!a.hasNonNull("label") && !(TableActions.auto(pHeader) && service.startsWith("@")))
 			{
 				this.warning(where, "No \"label\": the menu will show the service key.");
+			}
+		}
+		// 1.37.0: the menu filled like a table view's, and the records ticked on the cards
+		final JsonNode auto = pHeader.get("autoActions");
+		if (auto != null && !auto.isBoolean() && !auto.isObject())
+		{
+			this.error(pWhere + ".autoActions", "\"autoActions\" is true, false or {\"exclude\": [service keys]}.");
+		}
+		final JsonNode sel = pHeader.get("selection");
+		if (sel != null && !sel.isBoolean() && !sel.isObject())
+		{
+			this.error(pWhere + ".selection", "\"selection\" is true, false or {\"max\", \"exclude\"}.");
+		}
+		else if (sel != null && sel.isObject())
+		{
+			for (final JsonNode x : sel.path("exclude"))
+			{
+				if (!java.util.Arrays.asList("open", "duplicate", "compare", "export", "delete").contains(x.asText("")))
+				{
+					this.warning(pWhere + ".selection.exclude", "\"" + x.asText("") + "\" is not an action of the records ticked (open, duplicate, compare, export, delete).");
+				}
+			}
+			if (sel.has("max") && (!sel.path("max").canConvertToInt() || sel.path("max").asInt() < 1 || sel.path("max").asInt() > 1000))
+			{
+				this.warning(pWhere + ".selection.max", "\"max\" is a number from 1 to 1,000; the page keeps it within these bounds.");
 			}
 		}
 		int i = 0;
