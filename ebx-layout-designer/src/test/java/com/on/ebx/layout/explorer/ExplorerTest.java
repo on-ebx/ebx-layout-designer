@@ -32,6 +32,7 @@ public final class ExplorerTest
 		ExplorerTest.predicates();
 		ExplorerTest.selection();
 		ExplorerTest.orShape();
+		ExplorerTest.tableActions();
 		if (ExplorerTest.failures > 0)
 		{
 			System.out.println(ExplorerTest.failures + " explorer check(s) failed");
@@ -185,5 +186,76 @@ public final class ExplorerTest
 	{
 		final Map<String, Set<String>> s = Query.parseSelection("st=ACTIF|BLOQUE;ville=Saint-Denis%3B2%7Cb");
 		ExplorerTest.check(s.get("st").size() == 2 && s.get("ville").contains("Saint-Denis;2|b"), "selection parsed and unescaped");
+	}
+
+	/** 1.37.0: the Actions menu filled like a table view's, and what a selection allows. */
+	private static void tableActions() throws Exception
+	{
+		// 1.37.1: EBX's own Actions menu: built-in groups by EBX, our modules' groups, other modules as sub-menus
+		final List<String[]> svc = Arrays.asList(new String[] { "ebx-connectors@ConflictsOfTable", "[ebx-connectors] Conflicts" },
+			new String[] { "foo-bar@Do", "[foo-bar] Do it" }, new String[] { "ebx-addon-mame@Merge", "[ebx-addon-mame] Merge" }, new String[] { "ebx-root-1.0@exportToCSV", "[built-in] Export" },
+			new String[] { "ebx-layout-designer@Explorer", "[ebx-layout-designer] Explorer" },
+			new String[] { "m@/WEB-INF/ebx/schemas/Other.xsd@X", "[m - Other.xsd] X" }, new String[] { "foo-bar@Hidden", "Hidden" });
+		final TableActions.Toolbar tb = TableActions.toolbar(ExplorerTest.j("{'autoActions':{'exclude':['foo-bar@Hidden']}}"), svc, "urn:ebx:module:m:/WEB-INF/ebx/schemas/Mine.xsd");
+		ExplorerTest.check(tb.groups.containsKey("ebx-connectors") && "Connectors".equals(tb.groups.get("ebx-connectors")) && tb.groups.containsKey("ebx-layout-designer"),
+			"a module that registers its service group is drawn by EBX (Connectors, Layout Designer)");
+		ExplorerTest.check(tb.subMenus.containsKey("Foo Bar") && tb.subMenus.get("Foo Bar").size() == 1 && "Do it".equals(tb.subMenus.get("Foo Bar").get(0)[1]),
+			"another module is a sub-menu named after it, its services labelled without the catalogue's prefix");
+		ExplorerTest.check(tb.listed.contains("foo-bar@Hidden") && tb.listed.contains("foo-bar@Do") && !tb.listed.contains("m@/WEB-INF/ebx/schemas/Other.xsd@X"),
+			"every listed service is kept out of the services without group; a service of another model is not listed");
+		ExplorerTest.check(!tb.listed.contains("ebx-addon-mame@Merge") && tb.subMenus.keySet().stream().noneMatch(k -> k.startsWith("Mame")),
+			"an add-on's services are left to EBX, which draws them in a sub-menu with the add-on's label");
+		ExplorerTest.check(tb.excluded.contains("foo-bar@Hidden") && tb.excluded.contains("ebx-layout-designer@Explorer"), "excluded: the author's list and the explorer's own pages");
+		ExplorerTest.check(TableActions.handWritten(ExplorerTest.j("{'autoActions':true,'actions':[{'service':'@exportToCSV'}]}"), null).size() == 1,
+			"the page's own menu keeps the hand-written entries only");
+		ExplorerTest.check("a;b".equals(TableActions.csvCell("a;b")) == false && "\"a;b\"".equals(TableActions.csvCell("a;b")) && "'=1+1".equals(TableActions.csvCell("=1+1"))
+			&& "\"say \"\"hi\"\"\"".equals(TableActions.csvCell("say \"hi\"")), "a CSV cell: quoted when needed, a formula neutralised");
+		final List<String[]> known = Arrays.asList(new String[] { "ebx-root-1.0@exportToCSV", "[built-in] Export" }, new String[] { "ebx-layout-designer@Explorer", "[ebx-layout-designer] Explorer" },
+			new String[] { "zmod@Sync", "[zmod] Synchronise" }, new String[] { "amod@Check", "[amod - X.xsd] Check the record" }, new String[] { "ebx-layout-designer@HomePage", "x" });
+		List<TableActions.Entry> p = TableActions.plan(ExplorerTest.j("{'actions':[{'service':'@exportToCSV','label':'Export'}]}"), known);
+		ExplorerTest.check(p.size() == 1 && "own".equals(p.get(0).group), "without autoActions: only the entries written by hand");
+		p = TableActions.plan(ExplorerTest.j("{'autoActions':true}"), known);
+		final List<String> keys = new ArrayList<String>();
+		for (final TableActions.Entry e : p)
+		{
+			keys.add(e.key);
+		}
+		ExplorerTest.check(keys.equals(Arrays.asList("@exportToCSV", "@exportToXML", "@importFromCSV", "@importFromXML", "@validation", "amod@Check", "zmod@Sync")),
+			"auto: EBX's services first, then the modules' by label, never the explorer itself nor ebx-root-1.0@: " + keys);
+		ExplorerTest.check(p.get(0).filtered && !p.get(2).filtered && p.get(0).builtIn && "Check the record".equals(p.get(5).moduleLabel),
+			"exports follow the page's filter, imports the whole table; the module's label without its [prefix]");
+		p = TableActions.plan(ExplorerTest.j("{'autoActions':{'exclude':['@importFromXML','zmod@Sync']},'actions':[{'service':'amod@Check','label':{'en-US':'Check'},'filtered':false,'roles':['R']},{'service':'own@X'}]}"), known);
+		keys.clear();
+		for (final TableActions.Entry e : p)
+		{
+			keys.add(e.key);
+		}
+		ExplorerTest.check(keys.equals(Arrays.asList("@exportToCSV", "@exportToXML", "@importFromCSV", "@validation", "amod@Check", "own@X")),
+			"exclude leaves keys out; an entry written by hand takes the automatic one's place, the others come last: " + keys);
+		final TableActions.Entry own = p.get(4);
+		ExplorerTest.check(!own.filtered && own.label != null && own.roles != null && "module".equals(own.group), "the hand-written entry's label, roles and filtered win");
+		ExplorerTest.check(!TableActions.plan(ExplorerTest.j("{'autoActions':true}"), known).get(5).filtered, "an automatic module entry opens on the table, not on a filter");
+		final List<String[]> withModel = new ArrayList<String[]>(known);
+		withModel.add(new String[] { "ebx-connectors@/WEB-INF/ebx/schemas/Connectors.xsd@About", "[ebx-connectors - Connectors.xsd] About" });
+		final String model = "urn:ebx:module:ebx-connectors:/WEB-INF/ebx/schemas/Connectors.xsd";
+		boolean seen = false;
+		for (final TableActions.Entry e : TableActions.plan(ExplorerTest.j("{'autoActions':true}"), withModel, "urn:ebx:publication:TrainingCatalogue"))
+		{
+			seen |= e.key.contains("Connectors.xsd");
+		}
+		ExplorerTest.check(!seen, "a service of another data model is left out (EBX logs an ERROR when asked about it)");
+		seen = false;
+		for (final TableActions.Entry e : TableActions.plan(ExplorerTest.j("{'autoActions':true}"), withModel, model))
+		{
+			seen |= e.key.contains("Connectors.xsd");
+		}
+		ExplorerTest.check(seen && TableActions.ofModel("amod@Check", model) && !TableActions.ofModel("x@/a.xsd@S", model), "a service of the table's own data model is kept");
+		ExplorerTest.check(TableActions.NOT_FROM_WEB_COMPONENT.contains("@massdelete") && TableActions.NOT_FROM_WEB_COMPONENT.contains("@massUpdate"),
+			"mass delete and mass update cannot be opened from a page");
+		ExplorerTest.check(!TableActions.selection(ExplorerTest.j("{}")) && TableActions.selection(ExplorerTest.j("{'selection':true}"))
+			&& TableActions.selection(ExplorerTest.j("{'selection':{'max':20}}")) && !TableActions.selection(ExplorerTest.j("{'selection':false}")), "selection on by true or an object");
+		ExplorerTest.check(TableActions.selectionMax(ExplorerTest.j("{'selection':true}")) == 500 && TableActions.selectionMax(ExplorerTest.j("{'selection':{'max':5000}}")) == 1000
+			&& TableActions.selectionMax(ExplorerTest.j("{'selection':{'max':0}}")) == 1, "selection.max: 500 by default, kept within 1 to 1,000");
+		ExplorerTest.check(TableActions.selectionExcluded(ExplorerTest.j("{'selection':{'exclude':['delete']}}")).contains("delete"), "selection.exclude read");
 	}
 }

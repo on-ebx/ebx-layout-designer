@@ -34,6 +34,34 @@
     copy: ['Copier', 'Copy', 'Copia'], copied: ['Copié', 'Copied', 'Copiato'], compliant: ['Rien à signaler', 'Nothing to report', 'Nulla da segnalare'], error: ['Le serveur n’a pas répondu correctement.', 'The server answer could not be read.', 'Il server non ha risposto correttamente.'],
     sort: ['Trier', 'Sort', 'Ordina'], computed: ['Calculé à {t}', 'Computed at {t}', 'Calcolato alle {t}'], agoMin: ['il y a {n} min', '{n} min ago', '{n} min fa'], now: ['à l’instant', 'just now', 'proprio ora'],
     refresh: ['Actualiser', 'Refresh', 'Aggiorna'], asView: ['Affichage', 'View', 'Visualizzazione'], v_vertical: ['Cartes', 'Cards', 'Schede'], v_horizontal: ['Cartes larges', 'Wide cards', 'Schede larghe'], v_compact: ['Liste', 'List', 'Elenco'],
+    /* 1.37.0: EBX's own table services in the automatic Actions menu, and the records ticked on the cards */
+    svc_exportToCSV: ['Exporter (CSV)', 'Export (CSV)', 'Esporta (CSV)'], svc_exportToXML: ['Exporter (XML)', 'Export (XML)', 'Esporta (XML)'],
+    svc_importFromCSV: ['Importer (CSV)', 'Import (CSV)', 'Importa (CSV)'], svc_importFromXML: ['Importer (XML)', 'Import (XML)', 'Importa (XML)'],
+    svc_validation: ['Valider la table', 'Validate the table', 'Convalida la tabella'],
+    picked: ['{n} fiche(s) cochée(s)', '{n} record(s) ticked', '{n} scheda/e selezionata/e'], pickPage: ['Cocher les fiches affichées', 'Tick the records shown', 'Seleziona le schede mostrate'],
+    unpick: ['Tout décocher', 'Untick all', 'Deseleziona tutto'], pickOne: ['Cocher cette fiche', 'Tick this record', 'Seleziona questa scheda'],
+    onPicked: ['Fiches cochées ({n})', 'Records ticked ({n})', 'Schede selezionate ({n})'], onTable: ['Table', 'Table', 'Tabella'],
+    sOpen: ['Ouvrir la fiche', 'Open the record', 'Apri la scheda'], sDuplicate: ['Dupliquer la fiche', 'Duplicate the record', 'Duplica la scheda'],
+    sDeleteGo: ['Supprimer', 'Delete', 'Elimina'], cancel: ['Annuler', 'Cancel', 'Annulla'],
+    sCompare: ['Comparer les deux fiches', 'Compare the two records', 'Confronta le due schede'], sDelete: ['Supprimer…', 'Delete…', 'Elimina…'],
+    sExport: ['Exporter les fiches cochées (CSV)', 'Export the records ticked (CSV)', 'Esporta le schede selezionate (CSV)'],
+    exported: ['{n} fiche(s) exportée(s) dans {f}', '{n} record(s) exported to {f}', '{n} scheda/e esportata/e in {f}'],
+    confirmDel: ['Supprimer {n} fiche(s) ? Cette suppression est définitive.', 'Delete {n} record(s)? This cannot be undone.', 'Eliminare {n} scheda/e? L’eliminazione è definitiva.'],
+    deleted: ['{n} fiche(s) supprimée(s)', '{n} record(s) deleted', '{n} scheda/e eliminata/e'], refusedN: ['{n} refusée(s)', '{n} refused', '{n} rifiutata/e'],
+    goneN: ['{n} déjà supprimée(s)', '{n} already gone', '{n} già eliminata/e'],
+    tickAll: ['Tout cocher', 'Tick all', 'Seleziona tutto'], untickAll: ['Tout décocher', 'Untick all', 'Deseleziona tutto'],
+    pickScope: ['Choisir les fiches à cocher', 'Choose the records to tick', 'Scegli le schede da selezionare'],
+    scopePage: ['Cette page ({n})', 'This page ({n})', 'Questa pagina ({n})'], scopeAll: ['Toutes les fiches ({n})', 'All records ({n})', 'Tutte le schede ({n})'],
+    scopeFirst: ['Les {n} premières (sur {t})', 'The first {n} (of {t})', 'Le prime {n} (su {t})'], scopeNone: ['Aucune', 'None', 'Nessuna'],
+    pickAllN: ['Cocher les {n} fiches', 'Tick all {n} records', 'Seleziona tutte le {n} schede'],
+    pickFirstN: ['Cocher les {n} premières (sur {t})', 'Tick the first {n} (of {t})', 'Seleziona le prime {n} (su {t})'],
+    pickedHint: ['Le menu Actions › Fiches cochées agit sur ces fiches ; les autres entrées du menu Actions agissent sur toute la table.', 'Actions › Records ticked acts on these records; the other entries of the Actions menu act on the whole table.', 'Azioni › Schede selezionate agisce su queste schede; le altre voci del menu Azioni agiscono su tutta la tabella.'],
+    pickNone: ['Cochez d’abord une fiche.', 'Tick a record first.', 'Seleziona prima una scheda.'],
+    pickOnly1: ['Cochez une seule fiche.', 'Tick a single record.', 'Seleziona una sola scheda.'],
+    pickOnly2: ['Cochez exactement deux fiches.', 'Tick exactly two records.', 'Seleziona esattamente due schede.'],
+    notAllowed: ['Cette action n’est pas disponible ici.', 'This action is not available here.', 'Questa azione non è disponibile qui.'],
+    tooMany: ['On ne peut cocher que {n} fiches à la fois.', 'At most {n} records can be ticked at once.', 'Si possono selezionare al massimo {n} schede alla volta.'],
+    tooLong: ['Trop de fiches cochées pour cette action : décochez-en.', 'Too many records ticked for this action: untick some.', 'Troppe schede selezionate per questa azione: deselezionatene alcune.'],
     actions: ['Actions', 'Actions', 'Azioni'], asc: ['Croissant', 'Ascending', 'Crescente'], desc: ['Décroissant', 'Descending', 'Decrescente'], create: ['Créer', 'Create', 'Crea'], inGroup: ['{n} fiche(s)', '{n} record(s)', '{n} scheda/e'], noGroup: ['(vide)', '(empty)', '(vuoto)'], changed: ['Des données ont changé depuis.', 'Data changed since.', 'Da allora i dati sono cambiati.'], auto: ['Mis à jour automatiquement', 'Updated automatically', 'Aggiornato automaticamente'], ago: ['il y a {n}', '{n} ago', '{n} fa'], inT: ['dans {n}', 'in {n}', 'tra {n}'], today: ['aujourd’hui', 'today', 'oggi'], d: ['j', 'd', 'g'], mo: ['mois', 'mo', 'mesi'], y: ['an(s)', 'y', 'anno/i']
   };
   var S_ = function (k, args) { var s = STR[k] || [k, k, k], v = s[LANG === 'fr' ? 0 : LANG === 'it' ? 2 : 1] || s[1]; for (var a in args || {}) v = v.split('{' + a + '}').join(args[a]); return v; };
@@ -41,19 +69,21 @@
 
   // --- state, kept per EBX user and explorer for the browser tab ---------------------------------------------------
   var STORE = 'ldx:' + B.user + ':' + B.explorer;
-  var S = {q: '', sel: {}, tile: null, sort: 0, dir: '', lay: '', more: {}, fq: {}, collapsed: {}, noSide: false, selLabels: {}, asOf: ''};
+  var S = {q: '', sel: {}, tile: null, sort: 0, dir: '', lay: '', more: {}, fq: {}, collapsed: {}, noSide: false, selLabels: {}, asOf: '', pick: {}};
+  /* 1.37.0: records ticked on the cards (formatted key -> key values), kept like the rest of the state */
+  var SELC = B.header && B.header.selection, picks = function () { return Object.keys(S.pick); };
   /* 1.25.0: the "in force on" date is shared by every explorer and form block of this user in the tab */
   var ASOF_KEY = 'ldfAsOf:' + B.user, isDay = function (s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || ''); };
   var today = function () { var x = new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
   try {
     for (var i = sessionStorage.length - 1; i >= 0; i--) { var k = sessionStorage.key(i); if (k && k.indexOf('ldx:') === 0 && k.indexOf('ldx:' + B.user + ':') !== 0) sessionStorage.removeItem(k); }
     var saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
-    if (saved) { S.q = saved.q || ''; S.sel = saved.sel || {}; S.tile = saved.tile || null; S.sort = saved.sort || 0; S.dir = saved.dir || ''; S.collapsed = saved.collapsed || {}; S.selLabels = saved.selLabels || {}; }
+    if (saved) { S.q = saved.q || ''; S.sel = saved.sel || {}; S.tile = saved.tile || null; S.sort = saved.sort || 0; S.dir = saved.dir || ''; S.collapsed = saved.collapsed || {}; S.selLabels = saved.selLabels || {}; if (SELC && saved.pick) S.pick = saved.pick; }
     var savedLay = localStorage.getItem(STORE + ':lay'); if (savedLay) S.lay = savedLay;
     var sharedDay = sessionStorage.getItem(ASOF_KEY); if (C.asOf && isDay(sharedDay)) S.asOf = sharedDay;
   } catch (x) { /* no storage */ }
   (C.facets || []).forEach(function (f) { if (!(f.id in S.collapsed) && f.open === false) S.collapsed[f.id] = true; });
-  var save = function () { try { if (C.asOf) { if (isDay(S.asOf)) sessionStorage.setItem(ASOF_KEY, S.asOf); else sessionStorage.removeItem(ASOF_KEY); } sessionStorage.setItem(STORE, JSON.stringify({q: S.q, sel: S.sel, tile: S.tile, sort: S.sort, dir: S.dir, collapsed: S.collapsed, selLabels: S.selLabels})); if (S.lay) localStorage.setItem(STORE + ':lay', S.lay); } catch (x) {} };
+  var save = function () { try { if (C.asOf) { if (isDay(S.asOf)) sessionStorage.setItem(ASOF_KEY, S.asOf); else sessionStorage.removeItem(ASOF_KEY); } sessionStorage.setItem(STORE, JSON.stringify({q: S.q, sel: S.sel, tile: S.tile, sort: S.sort, dir: S.dir, collapsed: S.collapsed, selLabels: S.selLabels, pick: S.pick})); if (S.lay) localStorage.setItem(STORE + ':lay', S.lay); } catch (x) {} };
   /* the layouts the user may switch between (the configurator's list), and the one shown */
   var LAYS = (CARD.layouts || []).filter(function (l) { return l === 'vertical' || l === 'horizontal' || l === 'compact'; });
   var lay = function () { return S.lay && LAYS.indexOf(S.lay) >= 0 ? S.lay : CARD.layout || 'vertical'; };
@@ -274,8 +304,11 @@
     }).filter(Boolean).join('');
     if (acts) h += '<div class="ldx-actions">' + acts + '</div>';
     var ly = lay(), edge = CARD.edge === 'pill' && pTone;
-    return '<article class="ldx-card ' + esc(ly) + (edge ? ' edge' : '') + (c.fav ? ' fav' : '') + '"' + (edge ? ' style="--edge:var(--ldx-' + pTone + ')"' : '') + '>'
-      + image(c, 'top') + image(c, 'side') + '<div class="cin">' + h + '</div></article>';
+    var ticked = SELC && !!S.pick[c.k];
+    var box = SELC ? '<label class="ldx-pick" title="' + esc(S_('pickOne')) + '"><input type="checkbox" data-pick="' + esc(c.k) + '" data-ppk="' + esc(JSON.stringify(c.pk)) + '"' + (ticked ? ' checked' : '')
+      + ' aria-label="' + esc(S_('pickOne') + ' · ' + cardTitle(c)) + '"></label>' : '';
+    return '<article class="ldx-card ' + esc(ly) + (edge ? ' edge' : '') + (c.fav ? ' fav' : '') + (ticked ? ' picked' : '') + (SELC ? ' pickable' : '') + '"' + (edge ? ' style="--edge:var(--ldx-' + pTone + ')"' : '') + '>'
+      + box + image(c, 'top') + image(c, 'side') + '<div class="cin">' + h + '</div></article>';
   };
 
   // --- the page ------------------------------------------------------------------------------------------------------
@@ -339,6 +372,51 @@
       + (R.mode === 'auto' ? '' : '<button type="button" class="ldx-refresh" data-refresh="1">&#8635; ' + esc(S_('refresh')) + '</button>') + '</div>';
   };
   setInterval(function () { var a = root.querySelector('.ldx-age'); if (a && R && R.at) a.textContent = age(); }, 30000);
+  /* the Actions menu (1.29.0; filled like a table view's in 1.37.0): the table's services, then, when records are ticked,
+     what may be done with them; an entry "on the records the page filters" acts on the records ticked when there are */
+  var actLabel = function (a) { return a.builtIn ? S_('svc_' + a.builtIn) : T(a.label); };
+  var onPicks = function (a) { return a.filtered && String(a.key || '').charAt(0) !== '@'; };
+  var menuHtml = function () {
+    var acts = (B.header && B.header.actions) || [], n = SELC ? picks().length : 0, h = '', prev = null, sel = [];
+    if (n) {
+      if (SELC.open && n === 1) sel.push(['open', S_('sOpen')]);
+      if (SELC.duplicate && n === 1) sel.push(['duplicate', S_('sDuplicate')]);
+      if (SELC.compare && n === 2) sel.push(['compare', S_('sCompare')]);
+      if (SELC['export']) sel.push(['export', S_('sExport')]);
+      (SELC.services || []).forEach(function (x) { if (!x.one || n === 1) sel.push(['svc:' + x.key, x.label]); });
+      if (SELC['delete']) sel.push(['delete', S_('sDelete')]);
+    }
+    if (!acts.length && !sel.length) return '';
+    if (sel.length) h += '<div class="ldx-menu-hd">' + esc(S_('onPicked', {n: nf(n)})) + '</div>' + sel.map(function (x) { return '<button type="button" role="menuitem" data-sact="' + x[0] + '"' + (x[0] === 'delete' ? ' class="danger"' : '') + '>' + esc(x[1]) + '</button>'; }).join('');
+    if (sel.length && acts.length) h += '<div class="ldx-menu-hd">' + esc(S_('onTable')) + '</div>';
+    h += acts.map(function (a, i) {
+      var sep = prev != null && a.group && a.group !== prev ? '<hr>' : ''; prev = a.group || prev;
+      return sep + '<button type="button" role="menuitem" data-hact="' + i + '">' + esc(actLabel(a)) + (n && onPicks(a) ? ' <small>(' + nf(n) + ')</small>' : '') + '</button>';
+    }).join('');
+    return '<details class="ldx-menu"><summary class="ldx-btn ghost">' + esc(acts.length ? S_('actions') : S_('onPicked', {n: nf(n)})) + (n && acts.length ? ' (' + nf(n) + ')' : '') + ' ▾</summary><div class="ldx-menu-list" role="menu">' + h + '</div></details>';
+  };
+  /* 1.37.3: the box that ticks the records, with its name and its states (all, some, none) and a menu of what it ticks */
+  var pickAllHtml = function (allOn) {
+    if (!SELC || !CARDS.length) return '';
+    var n = picks().length, total = R ? R.total || 0 : 0, max = SELC.max || 500;
+    var lab = allOn ? S_('untickAll') : S_('tickAll');
+    var all = total > max ? S_('scopeFirst', {n: nf(max), t: nf(total)}) : S_('scopeAll', {n: nf(total)});
+    return '<span class="ldx-pickall"><label><input type="checkbox" data-pickall="1"' + (allOn ? ' checked' : '') + (n && !allOn ? ' data-some="1"' : '') + '><span>' + esc(lab) + '</span></label>'
+      + '<details class="ldx-menu ldx-pickmenu" data-m="pick"><summary aria-label="' + esc(S_('pickScope')) + '" title="' + esc(S_('pickScope')) + '">▾</summary><div class="ldx-menu-list" role="menu">'
+      + '<button type="button" role="menuitem" data-pickscope="page">' + esc(S_('scopePage', {n: nf(CARDS.length)})) + '</button>'
+      + (total > CARDS.length ? '<button type="button" role="menuitem" data-pickscope="all">' + esc(all) + '</button>' : '')
+      + '<button type="button" role="menuitem" data-pickscope="none"' + (n ? '' : ' disabled') + '>' + esc(S_('scopeNone')) + '</button></div></details></span>';
+  };
+  var selBar = function () {
+    var n = SELC ? picks().length : 0;
+    if (!n) return '';
+    /* 1.37.2: every card shown is ticked and the page's filters keep more: offer to tick them all (up to the maximum) */
+    var total = R ? R.total || 0 : 0, max = SELC.max || 500, rest = '';
+    if (total > n && n < max && CARDS.length && CARDS.every(function (c) { return S.pick[c.k]; })) {
+      rest = '<button type="button" class="ldx-pickrest" data-pickrest="1">' + esc(total > max ? S_('pickFirstN', {n: nf(max), t: nf(total)}) : S_('pickAllN', {n: nf(total)})) + '</button>';
+    }
+    return '<span class="ldx-selbar" role="status" title="' + esc(S_('pickedHint')) + '"><b>' + esc(S_('picked', {n: nf(n)})) + '</b><button type="button" class="ldx-unpick" data-unpick="1" title="' + esc(S_('unpick')) + '" aria-label="' + esc(S_('unpick')) + '">×</button></span>' + rest;
+  };
   var draw = function (keepFocus) {
     var active = document.activeElement, fid = active && active.id, pos = active && active.selectionStart;
     var tiles = (C.tiles || []).length ? '<div class="ldx-tiles">' + C.tiles.map(function (t) {
@@ -349,17 +427,19 @@
     if (C.search && C.search.on) side += '<label class="ldx-search">&#128269;<input id="ldx-q" type="search" value="' + esc(S.q) + '" placeholder="' + esc(T(C.search.placeholder) || S_('search')) + '" aria-label="' + esc(S_('search')) + '"></label>';
     side += (C.facets || []).map(facetBox).join('');
     var total = R ? R.total || 0 : 0, all = R ? R.all || 0 : 0;
+    var allOn = SELC && CARDS.length && CARDS.every(function (c) { return S.pick[c.k]; });
     var main = '<div class="ldx-bar">' + (side ? '<button type="button" class="ldx-toggle" data-side="1">' + esc(S.noSide ? S_('showF') : S_('hideF')) + '</button>' : '')
-      + '<span class="ldx-count">' + nf(total) + ' ' + esc(total > 1 ? S_('records') : S_('record')) + (R ? ' <small>/ ' + nf(all) + '</small>' : '') + '</span>'
+      + pickAllHtml(allOn)
+      + selBar() + '<span class="ldx-count">' + nf(total) + ' ' + esc(total > 1 ? S_('records') : S_('record')) + (R ? ' <small>/ ' + nf(all) + '</small>' : '') + '</span>'
       + (C.asOf ? '<label class="ldx-asof">&#128197; ' + esc(T(C.asOf.label) || S_('asOf')) + ' <input type="date" id="ldx-asof" value="' + esc(isDay(S.asOf) ? S.asOf : today()) + '" aria-label="' + esc(T(C.asOf.label) || S_('asOf')) + '">' + (isDay(S.asOf) && S.asOf !== today() ? '<button type="button" data-asof-today="1">' + esc(S_('today')) + '</button>' : '') + '</label>' : '')
       + ((C.sorts || []).length > 1 ? '<select id="ldx-sort" aria-label="' + esc(S_('sort')) + '">' + C.sorts.map(function (s) { return '<option value="' + s.i + '"' + (+S.sort === s.i ? ' selected' : '') + '>' + esc(T(s.label)) + '</option>'; }).join('') + '</select>' : '')
       + ((C.sorts || []).length ? '<button type="button" class="ldx-dir" data-dir="1" title="' + esc(isDesc() ? S_('desc') : S_('asc')) + '" aria-label="' + esc(isDesc() ? S_('desc') : S_('asc')) + '">' + (isDesc() ? '↓' : '↑') + '</button>' : '')
       + (LAYS.length > 1 ? '<span class="ldx-views" role="group" aria-label="' + esc(S_('asView')) + '">' + LAYS.map(function (l) { return '<button type="button" data-lay="' + l + '" aria-pressed="' + (lay() === l) + '" title="' + esc(S_('v_' + l)) + '" aria-label="' + esc(S_('v_' + l)) + '">' + (l === 'compact' ? '☰' : l === 'horizontal' ? '▤' : '▦') + '</button>'; }).join('') + '</span>' : '')
-      + (B.header && (B.header.actions || []).length ? '<details class="ldx-menu"><summary class="ldx-btn ghost">' + esc(S_('actions')) + ' ▾</summary><div class="ldx-menu-list" role="menu">'
-        + B.header.actions.map(function (a, i) { return '<button type="button" role="menuitem" data-hact="' + i + '">' + esc(T(a.label)) + '</button>'; }).join('') + '</div></details>' : '')
+      + menuHtml()
       + (B.header && B.header.create ? '<button type="button" class="ldx-btn primary ldx-create" data-create="1">+ ' + esc(T(B.header.create.label) || S_('create')) + '</button>' : '')
       + '</div>'
       + (B.header && (B.header.links || []).length ? '<div class="ldx-links">' + B.header.links.map(function (l, i) { return '<a href="#" data-hlink="' + i + '">' + esc(T(l.label)) + '</a>'; }).join('') + '</div>' : '')
+      + (SELC && picks().length && B.header && B.header.auto ? '<div class="ldx-pickhint">' + esc(S_('pickedHint')) + '</div>' : '')
       + chips();
     main += fresh();
     if (R && R.error) main += '<div class="ldx-error">' + esc(R.error) + '</div>';
@@ -379,10 +459,12 @@
       : R ? '<div class="ldx-empty">' + esc(S_('none')) + '</div>' : '<p class="ldx-loading">…</p>';
     var oldSide = root.querySelector('.ldx-side'), scroll = oldSide ? oldSide.scrollTop : 0;
     /* an answer arriving while the Actions menu is open must not close it */
-    var menuOpen = !!root.querySelector('details.ldx-menu[open]');
+    var openM = root.querySelector('details.ldx-menu[open]'), menuOpen = openM ? openM.getAttribute('data-m') || 'acts' : '';
     root.innerHTML = tiles + '<div class="ldx-body' + (S.noSide || !side ? ' noside' : '') + '">' + (side ? '<aside class="ldx-side' + (R && R.waiting ? ' waiting' : '') + '">' + side + '</aside>' : '') + '<section class="ldx-main">' + main + '</section></div>';
     var ns = root.querySelector('.ldx-side'); if (ns) ns.scrollTop = scroll;
-    if (menuOpen) { var nm = root.querySelector('details.ldx-menu'); if (nm) nm.setAttribute('open', ''); }
+    if (menuOpen) { var nm = root.querySelector(menuOpen === 'acts' ? 'details.ldx-menu:not([data-m])' : 'details.ldx-menu[data-m="' + menuOpen + '"]'); if (nm) nm.setAttribute('open', ''); }
+    /* some records ticked, not all those shown: the box says so (the browser's own "partly" state) */
+    var pa = root.querySelector('[data-pickall][data-some]'); if (pa) pa.indeterminate = true;
     if (keepFocus && fid) { var el = document.getElementById(fid); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} } }
     save();
   };
@@ -418,8 +500,113 @@
   /* an entry of the Actions menu: the service on the table, filtered as the page when XPath can say the filter */
   var tableAction = function (a) {
     if (!a || !a.cmd) return;
+    if (onPicks(a) && SELC && picks().length) {
+      /* on the records ticked, as from a table view with a selection; never on the whole table instead */
+      var js = onTable(a.cmd, pickedFilter());
+      if (js) exec(js); else toast(S_('tooLong'));
+      return;
+    }
     var f = a.filtered ? pageFilter(true) : null;
     exec((f && onTable(a.cmd, f)) || a.cmd);
+  };
+  /* 1.37.0: the records ticked as an XPath predicate on the key fields */
+  var pickedFilter = function () {
+    var key = B.keyPaths || [];
+    if (!key.length) return null;
+    return picks().map(function (k) { var pk = S.pick[k] || []; return '(' + key.map(function (p, i) { return p + '=' + lit(pk[i]); }).join(' and ') + ')'; }).join(' or ');
+  };
+  var fillB = function (cmd, pk) { return cmd.replace(/LDXMARKB(\d+)/g, function (m, i) { return enc(pk[+i]); }); };
+  var selAction = function (what) {
+    var ks = picks(), pks = ks.map(function (k) { return S.pick[k]; });
+    if (what === 'open' && ks.length === 1) openCard(pks[0]);
+    else if (what === 'duplicate' && ks.length === 1) run(SELC.duplicate, pks[0]);
+    else if (what === 'compare' && ks.length === 2) exec(fill(fillB(SELC.compare, pks[1]), pks[0], ''));
+    else if (what === 'export' && ks.length) csvSend(ks);
+    else if (what.indexOf('svc:') === 0 && ks.length) {
+      /* 1.37.2: a service that works on a filter (Data Exchange's exports), opened on the table filtered on the records ticked */
+      var svc = (SELC.services || []).filter(function (x) { return 'svc:' + x.key === what; })[0];
+      if (!svc) { toast(S_('notAllowed')); return; }
+      if (svc.one && ks.length !== 1) { toast(S_('pickOnly1')); return; }
+      var js = onTable(svc.cmd, pickedFilter());
+      if (js) exec(js); else toast(S_('tooLong'));
+    }
+    else if (what === 'delete' && ks.length) {
+      ask2(S_('confirmDel', {n: nf(ks.length)}), S_('sDeleteGo'), function () { delSend(ks); });
+    }
+  };
+  /* 1.37.2: the same entries in EBX's own Actions menu (JavaScript actions of the toolbar, run in this frame) */
+  window.ldxTicked = function (what) {
+    if (!SELC) return;
+    var n = picks().length;
+    if (!n) { toast(S_('pickNone')); return; }
+    if ((what === 'open' || what === 'duplicate') && n !== 1) { toast(S_('pickOnly1')); return; }
+    if (what === 'compare' && n !== 2) { toast(S_('pickOnly2')); return; }
+    if (what.indexOf('svc:') !== 0 && !SELC[what]) { toast(S_('notAllowed')); return; }
+    selAction(what);
+  };
+  /* 1.37.2: ticks every record the page's filters keep (the server answers their keys, up to the maximum) */
+  var pickRest = function () {
+    var h = new EBX_AJAXResponseHandler();
+    h.handleAjaxResponseSuccess = function (text) {
+      var d; try { d = JSON.parse(text); } catch (x) { d = null; }
+      if (!d || d.error || !d.keys) { toast(d && d.error ? d.error : S_('error')); return; }
+      var max = SELC.max || 500;
+      d.keys.forEach(function (o) { if (S.pick[o.k] || picks().length < max) S.pick[o.k] = o.pk; });
+      draw();
+      if ((d.total || 0) > picks().length) toast(S_('tooMany', {n: nf(max)}));
+    };
+    h.handleAjaxResponseFailed = function () { toast(S_('error')); };
+    h.sendRequest(url(B.ajax.query, params(0, 0, 'keys')) + '&tab=' + TAB);
+  };
+  var ask2 = function (msg, go, done) {
+    closePlayer();
+    var o = document.createElement('div'); o.className = 'ldx-player ldx-confirm'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-modal', 'true');
+    o.innerHTML = '<div class="ldx-player-box"><p>' + esc(msg) + '</p><div class="ldx-confirm-bt"><button type="button" class="ldx-btn ghost" data-pclose="1">' + esc(S_('cancel'))
+      + '</button><button type="button" class="ldx-btn danger" data-cgo="1">' + esc(go) + '</button></div></div>';
+    o.querySelector('[data-cgo]').addEventListener('click', function () { closePlayer(); done(); });
+    root.appendChild(o);
+    o.querySelector('[data-pclose]').focus();
+  };
+  /* 1.37.1: the records ticked as a CSV file, written by the server with the user's rights (EBX's exports take the whole table) */
+  var csvSend = function (ks) {
+      var h = new EBX_AJAXResponseHandler();
+      h.handleAjaxResponseSuccess = function (text) {
+        var d; try { d = JSON.parse(text); } catch (x) { d = null; }
+        if (!d || d.error || typeof d.csv !== 'string') { toast(d && d.error ? d.error : S_('error')); return; }
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([d.csv], {type: 'text/csv;charset=utf-8'}));
+        a.download = d.name || 'records.csv';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+        toast(S_('exported', {n: nf(d.rows || 0), f: a.download}));
+      };
+      h.handleAjaxResponseFailed = function () { toast(S_('error')); };
+      h.sendRequest(url(B.ajax.csv, {keys: JSON.stringify(ks)}) + '&tab=' + TAB);
+  };
+  var delSend = function (ks) {
+      var h = new EBX_AJAXResponseHandler();
+      h.handleAjaxResponseSuccess = function (text) {
+        var d; try { d = JSON.parse(text); } catch (x) { d = null; }
+        if (!d || d.error) { toast(d && d.error ? d.error : S_('error')); return; }
+        var refused = d.refused || [], left = {};
+        /* the records refused stay ticked, with the reason given once */
+        refused.forEach(function (r) { ks.forEach(function (k) { if (r.k === k) left[k] = S.pick[k]; }); });
+        S.pick = left;
+        toast(S_('deleted', {n: nf(d.deleted || 0)}) + (refused.length ? ' · ' + S_('refusedN', {n: nf(refused.length)}) + ' : ' + refused.map(function (r) { return r.l + ' (' + r.why + ')'; }).join(' ; ') : '')
+          + (d.gone ? ' · ' + S_('goneN', {n: nf(d.gone)}) : ''));
+        /* the answers kept by "on demand" freshness would still show the records deleted */
+        if (R) { R.changed = false; R.at = null; }
+        reload(true);
+      };
+      h.handleAjaxResponseFailed = function () { toast(S_('error')); };
+      h.sendRequest(url(B.ajax.del, {keys: JSON.stringify(ks)}) + '&tab=' + TAB);
+  };
+  var pick = function (k, pk, on) {
+    if (on) {
+      if (!S.pick[k] && picks().length >= (SELC.max || 500)) { toast(S_('tooMany', {n: nf(SELC.max || 500)})); return false; }
+      S.pick[k] = pk;
+    } else delete S.pick[k];
+    return true;
   };
   /* EBX's record pop-up is an iframe whose address carries closeUniqueModal: once it is gone, the cards are read again */
   var watchPopup = function () {
@@ -492,6 +679,8 @@
   });
   root.addEventListener('change', function (e) {
     var t = e.target;
+    if (t.dataset.pick) { if (!pick(t.dataset.pick, JSON.parse(t.dataset.ppk), t.checked)) t.checked = false; draw(); return; }
+    if (t.dataset.pickall) { if (t.checked) CARDS.forEach(function (c) { pick(c.k, c.pk, true); }); else S.pick = {}; draw(); return; }
     if (t.dataset.f) { (S.sel[t.dataset.f] = S.sel[t.dataset.f] || {})[t.dataset.v] = t.checked; refresh(); }
     else if (t.dataset.sf) { S.sel[t.dataset.sf] = {}; if (t.value) S.sel[t.dataset.sf][t.value] = true; refresh(); }
     else if (t.id === 'ldx-sort') { S.sort = +t.value; S.dir = ''; refresh(); }
@@ -501,6 +690,17 @@
     var t = e.target, el;
     var menu = root.querySelector('details.ldx-menu[open]'); if (menu && !t.closest('details.ldx-menu')) menu.removeAttribute('open');
     if ((el = t.closest('[data-hact]'))) { if (menu) menu.removeAttribute('open'); tableAction((B.header.actions || [])[+el.dataset.hact]); return; }
+    if ((el = t.closest('[data-sact]'))) { if (menu) menu.removeAttribute('open'); selAction(el.dataset.sact); return; }
+    if (t.closest('[data-unpick]')) { S.pick = {}; draw(); return; }
+    if (t.closest('[data-pickrest]')) { pickRest(); return; }
+    if ((el = t.closest('[data-pickscope]'))) {
+      if (menu) menu.removeAttribute('open');
+      var sc = el.dataset.pickscope;
+      if (sc === 'none') { S.pick = {}; draw(); }
+      else if (sc === 'page') { CARDS.forEach(function (c) { pick(c.k, c.pk, true); }); draw(); }
+      else pickRest();
+      return;
+    }
     if ((el = t.closest('[data-play]'))) { e.preventDefault(); play(el.dataset.play, el.dataset.pname, el.dataset.ptitle, el.dataset.ppk); return; }
     if (t.closest('[data-pclose]') || t.classList.contains('ldx-player')) { closePlayer(); return; }
     if ((el = t.closest('[data-open]'))) { e.preventDefault(); closePlayer(); if (el.dataset.nav) openCard(JSON.parse(el.dataset.open)); else run(B.open && B.open.cmd, JSON.parse(el.dataset.open)); return; }

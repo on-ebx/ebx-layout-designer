@@ -17,6 +17,7 @@ import com.on.ebx.layout.explorer.Engine;
 import com.on.ebx.layout.explorer.ExplorerStore;
 import com.on.ebx.layout.explorer.Query;
 import com.on.ebx.layout.explorer.Spec;
+import com.on.ebx.layout.explorer.TableActions;
 import com.on.ebx.layout.explorer.View;
 import com.on.ebx.layout.explorer.Views;
 import com.on.ebx.layout.runtime.LayoutPaths;
@@ -132,6 +133,18 @@ public final class ExplorerUserService implements UserService<TableViewEntitySel
 		// the search box and the facets are inputs of EBX's form: without this, leaving the page asks whether to lose changes
 		pConfigurator.setDetectionOfLostModificationDisabled(true);
 		pConfigurator.setRightButtons(pConfigurator.newCloseButton());
+		try
+		{
+			final JsonNode header = row == null || row.json == null ? null : com.on.ebx.layout.explorer.Views.spec(row.json, session).layout.path("header");
+			if (TableActions.auto(header))
+			{
+				pConfigurator.setToolbar(this.toolbar(header, session), this.table);
+			}
+		}
+		catch (final RuntimeException ex)
+		{
+			LoggingCategory.getKernel().warn("[layout-designer] explorer: no Actions menu of EBX on " + this.table.getTablePath().format() + ": " + ex.getMessage());
+		}
 		pConfigurator.setContent(new UserServicePane()
 		{
 			@Override
@@ -140,6 +153,131 @@ public final class ExplorerUserService implements UserService<TableViewEntitySel
 				ExplorerUserService.this.write(pPane, pWriter, session, row);
 			}
 		});
+	}
+
+	/**
+	 * 1.37.1: EBX's own Actions menu for the table, as on a table view: EBX's services and its Import / Export sub-menu (EBX
+	 * decides which apply and whom it lets run them), one sub-menu per module (the service group the module registers, or
+	 * the module's services as EBX lists them for perspectives), then the services without group (the add-ons': Match and
+	 * Merge, Data Exchange, Insight…). What the records ticked allow stays in the page's own menu.
+	 */
+	private com.orchestranetworks.ui.toolbar.Toolbar toolbar(final JsonNode pHeader, final Session pSession)
+	{
+		final TableActions.Toolbar plan = TableActions.toolbar(pHeader,
+			ServiceCatalog.moduleServices(this.dataset.getHome().getRepository(), pSession.getLocale()), this.dataset.getSchemaLocation().format());
+		final List<ServiceKey> out = new java.util.ArrayList<ServiceKey>();
+		for (final String k : plan.excluded)
+		{
+			ExplorerUserService.addKey(out, k);
+		}
+		// 1.37.3: what a table view's own menu does not show either
+		for (final String k : TableActions.NOT_IN_TABLE_VIEW)
+		{
+			ExplorerUserService.addKey(out, k);
+		}
+		final com.orchestranetworks.ui.toolbar.Toolbar tb = com.orchestranetworks.ui.toolbar.ToolbarFactory.newToolbar(com.orchestranetworks.ui.toolbar.ToolbarLocation.TABLE_VIEW_TOP);
+		final com.orchestranetworks.ui.toolbar.ToolbarMenuButton menu = tb.addMenuButton(Messages.get(pSession.getLocale(), "explorer.actions"));
+		menu.addServiceGroup(com.orchestranetworks.service.ServiceGroupKey.EBX_SERVICES_WITHOUT_GROUP, out, true);
+		menu.addServiceGroup(com.orchestranetworks.service.ServiceGroupKey.EBX_IMPORT_EXPORT, out, true);
+		for (final java.util.Map.Entry<String, String> g : plan.groups.entrySet())
+		{
+			menu.addServiceGroup(com.orchestranetworks.service.ServiceGroupKey.forServiceGroupInModule(g.getKey(), g.getValue()), out, true);
+		}
+		if (!plan.subMenus.isEmpty())
+		{
+			final com.orchestranetworks.ui.toolbar.ToolbarMenuGroup modules = menu.addGroup();
+			for (final java.util.Map.Entry<String, List<String[]>> m : plan.subMenus.entrySet())
+			{
+				final com.orchestranetworks.ui.toolbar.ToolbarMenuGroup items = modules.addSubMenu(m.getKey()).addGroup();
+				for (final String[] svc : m.getValue())
+				{
+					try
+					{
+						// EBX resolves the permission of such an item: one the user may not run is not drawn
+						items.addActionItem(svc[1]).setAction(new com.orchestranetworks.ui.action.ServiceActionInCurrentContext(ServiceKey.parse(svc[0])));
+					}
+					catch (final RuntimeException ex)
+					{
+						LoggingCategory.getKernel().warn("[layout-designer] explorer: service " + svc[0] + " left out of the Actions menu: " + ex.getMessage());
+					}
+				}
+			}
+		}
+		final List<ServiceKey> withoutGroup = new java.util.ArrayList<ServiceKey>(out);
+		for (final String k : plan.listed)
+		{
+			ExplorerUserService.addKey(withoutGroup, k);
+		}
+		menu.addServiceGroup(com.orchestranetworks.service.ServiceGroupKey.CUSTOM_SERVICES_WITHOUT_GROUP, withoutGroup, true);
+		// 1.37.2: what the records ticked allow, in the same menu (the page draws the same entries in its own menu);
+		// a JavaScript action runs in this service's frame, where the page answers window.ldxTicked(what)
+		if (TableActions.selection(pHeader))
+		{
+			final Locale locale = pSession.getLocale();
+			final Set<String> excluded = TableActions.selectionExcluded(pHeader);
+			final com.orchestranetworks.ui.toolbar.ToolbarSubMenuItem tickedMenu = menu.addGroup().addSubMenu(Messages.get(locale, "explorer.ticked"));
+			final com.orchestranetworks.ui.toolbar.ToolbarMenuGroup ticked = tickedMenu.addGroup();
+			for (final String what : new String[] {"open", "duplicate", "compare", "export", "delete"})
+			{
+				if (excluded.contains(what))
+				{
+					continue;
+				}
+				ticked.addActionItem(Messages.get(locale, "explorer.ticked." + what))
+					.setAction(new com.orchestranetworks.ui.action.JavaScriptAction("if(window.ldxTicked){window.ldxTicked('" + what + "');}"));
+			}
+			// the services that work on a filter (Data Exchange's exports): opened on the records ticked only
+			final List<String[]> services = this.tickedServices(pHeader, pSession);
+			if (!services.isEmpty())
+			{
+				final com.orchestranetworks.ui.toolbar.ToolbarMenuGroup more = tickedMenu.addGroup();
+				for (final String[] svc : services)
+				{
+					more.addActionItem(ExplorerUserService.tickedLabel(svc, locale)).setAction(new com.orchestranetworks.ui.action.JavaScriptAction("if(window.ldxTicked){window.ldxTicked('svc:" + svc[0] + "');}"));
+				}
+			}
+		}
+		return tb;
+	}
+
+	/** 1.37.2: the services of {@link TableActions#ON_TICKED} on this instance that EBX lets this user run on this table. */
+	private List<String[]> tickedServices(final JsonNode pHeader, final Session pSession)
+	{
+		final List<String[]> out = new java.util.ArrayList<String[]>();
+		for (final String[] svc : TableActions.onTicked(pHeader, ServiceCatalog.moduleServices(this.dataset.getHome().getRepository(), pSession.getLocale())))
+		{
+			try
+			{
+				// a service on one record is a record service: EBX checks it on the record when it opens (it refuses otherwise)
+				if ("one".equals(svc[2]) || pSession.getPermissions().getTableActionPermissionForService(ServiceKey.parse(svc[0]), this.table).isEnabled())
+				{
+					out.add(svc);
+				}
+			}
+			catch (final RuntimeException ex)
+			{
+				// a service absent on this instance: not offered
+			}
+		}
+		return out;
+	}
+
+	/** A service offered on the records ticked: its catalogue label, or this module's for those the catalogue does not list. */
+	private static String tickedLabel(final String[] pService, final Locale pLocale)
+	{
+		return pService[1] != null ? pService[1] : Messages.get(pLocale, "explorer.ticked.svc." + pService[0].substring(pService[0].indexOf('@') + 1));
+	}
+
+	private static void addKey(final List<ServiceKey> pKeys, final String pKey)
+	{
+		try
+		{
+			pKeys.add(ServiceKey.parse(pKey));
+		}
+		catch (final RuntimeException ex)
+		{
+			// not a service key: nothing to leave out
+		}
 	}
 
 	private void write(final UserServicePaneContext pPane, final UserServicePaneWriter pWriter, final Session pSession, final ExplorerStore.Row pRow)
@@ -217,6 +355,17 @@ public final class ExplorerUserService implements UserService<TableViewEntitySel
 		if (ExplorerStore.favoritesAvailable(repository))
 		{
 			ajax.put("fav", pWriter.getURLForAjaxRequest(this.favorite));
+		}
+		if (TableActions.selection(pView.spec.layout.path("header")))
+		{
+			ajax.put("del", pWriter.getURLForAjaxRequest(this.delete));
+			ajax.put("csv", pWriter.getURLForAjaxRequest(this.csv));
+		}
+		// the key fields, as steps of an XPath predicate: the page names the records ticked with them (1.37.0)
+		final ArrayNode keyPaths = boot.putArray("keyPaths");
+		for (final Path p : this.table.getPrimaryKeySpec())
+		{
+			keyPaths.add(ExplorerUserService.step(p));
 		}
 		// pop-up commands: the record, the records a foreign key points to, the actions
 		final ObjectNode open = boot.putObject("open");
@@ -359,20 +508,25 @@ public final class ExplorerUserService implements UserService<TableViewEntitySel
 				LoggingCategory.getKernel().warn("[layout-designer] explorer: no creation button: " + ex.getMessage());
 			}
 		}
-		// 1.29.0: the Actions menu: services of the table, each shown only to who EBX lets run it on this table
-		final ArrayNode menu = out.putArray("actions");
-		for (final JsonNode a : h.path("actions"))
+		// 1.29.0: the Actions menu: services of the table, each shown only to who EBX lets run it on this table;
+		// 1.37.0: filled like a table view's with header.autoActions (EBX's own services, then the modules')
+		if (TableActions.auto(h))
 		{
-			final JsonNode roles = a.get("roles");
-			final String service = a.path("service").asText("").trim();
-			if (service.isEmpty() || roles != null && roles.isArray() && roles.size() > 0 && !com.on.ebx.layout.explorer.Views.inAnyRole(pSession, roles))
+			// EBX's own Actions menu is at the top: the page says which of its entries act on the records ticked
+			out.put("auto", true);
+		}
+		final ArrayNode menu = out.putArray("actions");
+		// 1.37.1: with autoActions, what EBX lists for the table is in EBX's own Actions menu at the top (toolbar())
+		for (final TableActions.Entry a : TableActions.handWritten(h, this.dataset.getSchemaLocation().format()))
+		{
+			if (a.roles != null && a.roles.isArray() && a.roles.size() > 0 && !com.on.ebx.layout.explorer.Views.inAnyRole(pSession, a.roles))
 			{
 				continue;
 			}
 			try
 			{
-				final ServiceKey key = ServiceKey.parse(service);
-				if (!perms.getTableActionPermissionForService(key, this.table).isEnabled())
+				final ServiceKey key = ServiceKey.parse(a.key);
+				if (TableActions.NOT_FROM_WEB_COMPONENT.contains(key.format()) || !perms.getTableActionPermissionForService(key, this.table).isEnabled())
 				{
 					continue;
 				}
@@ -385,23 +539,35 @@ public final class ExplorerUserService implements UserService<TableViewEntitySel
 					continue;
 				}
 				final ObjectNode o = menu.addObject();
-				if (a.has("label"))
+				if (a.label != null)
 				{
-					o.set("label", a.get("label"));
+					o.set("label", a.label);
+				}
+				else if (a.builtIn)
+				{
+					// the page names EBX's own services in the user's language
+					o.put("builtIn", key.format().substring(1));
 				}
 				else
 				{
-					o.put("label", service);
+					o.put("label", a.moduleLabel != null ? a.moduleLabel : a.key);
 				}
 				o.put("cmd", cmd);
-				// the service gets the table as the page filters it, like the Actions menu of a filtered table view
-				o.put("filtered", !a.path("filtered").isBoolean() || a.path("filtered").asBoolean());
+				o.put("key", key.format());
+				o.put("group", a.group);
+				// the service gets the table as the page filters it (or the records ticked), like a table view's Actions menu
+				o.put("filtered", a.filtered);
 			}
 			catch (final RuntimeException ex)
 			{
 				// a service absent on this instance: no entry
-				LoggingCategory.getKernel().warn("[layout-designer] explorer: action " + service + " not drawn: " + ex.getMessage());
+				LoggingCategory.getKernel().warn("[layout-designer] explorer: action " + a.key + " not drawn: " + ex.getMessage());
 			}
+		}
+		// 1.37.0: records ticked on the cards, and what may be done with them
+		if (TableActions.selection(h))
+		{
+			out.set("selection", this.selection(pWriter, pSession, h));
 		}
 		final ArrayNode links = out.putArray("links");
 		for (final JsonNode l : h.path("links"))
@@ -467,6 +633,274 @@ public final class ExplorerUserService implements UserService<TableViewEntitySel
 		return out;
 	}
 
+	/** In a compare command: the n-th key value of the second record ticked. */
+	static final String MARK_B = "LDXMARKB";
+
+	/**
+	 * 1.37.0: what the records ticked on the cards allow: open one, duplicate one, compare two (EBX's own services, in its
+	 * pop-up), delete them (the page's delete request, each record checked again under the user's session).
+	 * {@code selection.exclude} leaves any of them out.
+	 */
+	private ObjectNode selection(final UserServicePaneWriter pWriter, final Session pSession, final JsonNode pHeader)
+	{
+		final ObjectNode o = LayoutStore.json().createObjectNode();
+		final com.orchestranetworks.service.SessionPermissions perms = pSession.getPermissions();
+		final Set<String> excluded = TableActions.selectionExcluded(pHeader);
+		o.put("max", TableActions.selectionMax(pHeader));
+		if (!excluded.contains("open"))
+		{
+			o.put("open", true);
+		}
+		try
+		{
+			if (!excluded.contains("duplicate") && perms.getTableActionPermissionToCreateRootOccurrence(this.table).isEnabled()
+				&& perms.getTableActionPermissionForService(ServiceKey.DUPLICATE, this.table).isEnabled())
+			{
+				final String cmd = this.popup(pWriter, this.table.getTablePath(), this.table.getPrimaryKeySpec(), wc -> wc.setService(ServiceKey.DUPLICATE));
+				if (!cmd.isEmpty())
+				{
+					o.put("duplicate", cmd);
+				}
+			}
+			if (!excluded.contains("compare") && perms.getTableActionPermissionForService(ServiceKey.COMPARE, this.table).isEnabled())
+			{
+				final String other = ExplorerUserService.recordXPath(this.table.getTablePath(), this.table.getPrimaryKeySpec(), ExplorerUserService.MARK_B);
+				final String cmd = this.popup(pWriter, this.table.getTablePath(), this.table.getPrimaryKeySpec(), wc -> {
+					wc.setService(ServiceKey.COMPARE);
+					wc.compareSelectionWithEntity(this.dataset.getHome().getKey(), this.dataset.getAdaptationName(), other);
+				});
+				if (!cmd.isEmpty())
+				{
+					o.put("compare", cmd);
+				}
+			}
+		}
+		catch (final RuntimeException ex)
+		{
+			LoggingCategory.getKernel().warn("[layout-designer] explorer: selection actions on " + this.table.getTablePath().format() + " not all drawn: " + ex.getMessage());
+		}
+		if (!excluded.contains("export"))
+		{
+			o.put("export", true);
+		}
+		// 1.37.2: services opened on the records ticked (the table filtered on their keys)
+		final ArrayNode services = o.putArray("services");
+		for (final String[] svc : this.tickedServices(pHeader, pSession))
+		{
+			try
+			{
+				final UIHttpManagerComponent wc = pWriter.createWebComponentForSubSession();
+				wc.select(this.dataset.getHome().getKey(), this.dataset.getAdaptationName(), this.table.getTablePath().format());
+				wc.setService(ServiceKey.parse(svc[0]));
+				final String cmd = pWriter.buildButtonPreview(wc).getJavaScriptCommand();
+				if (cmd != null && !cmd.isEmpty())
+				{
+					services.addObject().put("key", svc[0]).put("label", ExplorerUserService.tickedLabel(svc, pSession.getLocale())).put("cmd", cmd)
+						.put("one", "one".equals(svc[2]));
+				}
+			}
+			catch (final RuntimeException ex)
+			{
+				LoggingCategory.getKernel().warn("[layout-designer] explorer: service " + svc[0] + " not offered on the records ticked: " + ex.getMessage());
+			}
+		}
+		if (!excluded.contains("delete"))
+		{
+			o.put("delete", true);
+		}
+		return o;
+	}
+
+	/** A record of the table by key, its values left as {@code <mark>0}, {@code <mark>1}, … */
+	static String recordXPath(final Path pTable, final Path[] pKey, final String pMark)
+	{
+		final StringBuilder xpath = new StringBuilder(pTable.format()).append('[');
+		for (int i = 0; i < pKey.length; i++)
+		{
+			xpath.append(i == 0 ? "" : " and ").append(ExplorerUserService.step(pKey[i])).append("='").append(pMark).append(i).append('\'');
+		}
+		return xpath.append(']').toString();
+	}
+
+	/**
+	 * 1.37.0: deletes the records ticked (parameter {@code keys}, a JSON list of formatted keys, at most the selection's
+	 * {@code max}). Each record is looked up again, must be visible and deletable by the user
+	 * ({@code getOccurrenceActionPermissionToDelete}), and is deleted in its own procedure under the user's session, so
+	 * that EBX's permissions, triggers and constraints apply and one refusal does not undo the others. Answers
+	 * {@code {"deleted": n, "gone": n, "refused": [{"k", "l", "why"}]}}.
+	 */
+	private final UserServiceAjaxRequest delete = (pContext, pResponse) -> {
+		final ObjectNode out = LayoutStore.json().createObjectNode();
+		final Session session = pContext.getSession();
+		final Locale locale = session.getLocale();
+		try
+		{
+			final View view = this.view(pContext);
+			final JsonNode header = view == null ? null : view.spec.layout.path("header");
+			final JsonNode keys = LayoutStore.json().readTree(String.valueOf(pContext.getParameter("keys")));
+			if (view == null || !TableActions.selection(header) || TableActions.selectionExcluded(header).contains("delete") || keys == null || !keys.isArray())
+			{
+				out.put("error", Messages.get(locale, "explorer.unknownRecord"));
+			}
+			else if (keys.size() > TableActions.selectionMax(header))
+			{
+				out.put("error", Messages.get(locale, "explorer.tooMany", String.valueOf(TableActions.selectionMax(header))));
+			}
+			else
+			{
+				int deleted = 0;
+				int gone = 0;
+				final ArrayNode refused = out.putArray("refused");
+				for (final JsonNode k : keys)
+				{
+					final Adaptation r = ExplorerUserService.visibleRecord(this.table, k.asText(""), session);
+					if (r == null)
+					{
+						gone++;
+						continue;
+					}
+					final String label = r.getLabel(locale);
+					if (!session.getPermissions().getOccurrenceActionPermissionToDelete(r, this.table).isEnabled())
+					{
+						refused.addObject().put("k", k.asText("")).put("l", label).put("why", Messages.get(locale, "explorer.deleteDenied"));
+						continue;
+					}
+					final com.onwbp.adaptation.AdaptationName name = r.getAdaptationName();
+					final com.orchestranetworks.service.ProcedureResult res = com.orchestranetworks.service.ProgrammaticService.createForSession(session, this.dataset.getHome())
+						.execute(pc -> pc.doDelete(name, false));
+					if (res.hasFailed())
+					{
+						final String why = res.getExceptionFullMessage(locale);
+						refused.addObject().put("k", k.asText("")).put("l", label).put("why", why == null ? "" : why.length() > 300 ? why.substring(0, 300) + "…" : why);
+					}
+					else
+					{
+						deleted++;
+					}
+				}
+				out.put("deleted", deleted);
+				out.put("gone", gone);
+				LoggingCategory.getKernel().info("[layout-designer] explorer " + this.explorerId + ": " + session.getUserReference().getUserId() + " deleted " + deleted + " record(s) of "
+					+ this.table.getTablePath().format() + " (" + refused.size() + " refused, " + gone + " already gone)");
+			}
+		}
+		catch (final Exception ex)
+		{
+			out.put("error", ExplorerUserService.fail(locale, "delete", ex));
+		}
+		pResponse.getWriter().add(out.toString());
+	};
+
+	/**
+	 * 1.37.1: the records ticked as CSV (parameter {@code keys}, as for delete): EBX's own exports take a whole table and
+	 * ignore a filter. Each record is looked up again under the user's session; a field hidden from the user is not a
+	 * column, a value hidden on one record is left empty. Header: the fields' labels in the user's language; values as EBX
+	 * writes them in XML (a foreign key as its key). Answers {@code {"csv", "name", "rows"}}.
+	 */
+	private final UserServiceAjaxRequest csv = (pContext, pResponse) -> {
+		final ObjectNode out = LayoutStore.json().createObjectNode();
+		final Session session = pContext.getSession();
+		final Locale locale = session.getLocale();
+		try
+		{
+			final View view = this.view(pContext);
+			final JsonNode header = view == null ? null : view.spec.layout.path("header");
+			final JsonNode keys = LayoutStore.json().readTree(String.valueOf(pContext.getParameter("keys")));
+			if (view == null || !TableActions.selection(header) || TableActions.selectionExcluded(header).contains("export") || keys == null || !keys.isArray())
+			{
+				out.put("error", Messages.get(locale, "explorer.unknownRecord"));
+			}
+			else if (keys.size() > TableActions.selectionMax(header))
+			{
+				out.put("error", Messages.get(locale, "explorer.tooMany", String.valueOf(TableActions.selectionMax(header))));
+			}
+			else
+			{
+				final com.orchestranetworks.service.SessionPermissions perms = session.getPermissions();
+				final List<SchemaNode> cols = new java.util.ArrayList<SchemaNode>();
+				ExplorerUserService.terminals(this.table.getTableOccurrenceRootNode(), cols);
+				cols.removeIf(n -> perms.getNodeAccessPermission(n, this.dataset).isHidden());
+				final StringBuilder b = new StringBuilder("\uFEFF");
+				for (int i = 0; i < cols.size(); i++)
+				{
+					b.append(i == 0 ? "" : ";").append(TableActions.csvCell(cols.get(i).getLabel(locale)));
+				}
+				b.append("\r\n");
+				int rows = 0;
+				for (final JsonNode k : keys)
+				{
+					final Adaptation r = ExplorerUserService.visibleRecord(this.table, k.asText(""), session);
+					if (r == null)
+					{
+						continue;
+					}
+					for (int i = 0; i < cols.size(); i++)
+					{
+						final SchemaNode n = cols.get(i);
+						String v = "";
+						if (!perms.getNodeAccessPermission(n, r).isHidden())
+						{
+							final Object x = r.get(n);
+							if (x instanceof List)
+							{
+								final StringBuilder l = new StringBuilder();
+								for (final Object e : (List<?>) x)
+								{
+									l.append(l.length() == 0 ? "" : " | ").append(e == null ? "" : n.formatToXsString(e));
+								}
+								v = l.toString();
+							}
+							else if (x != null)
+							{
+								try
+								{
+									v = n.formatToXsString(x);
+								}
+								catch (final RuntimeException ex)
+								{
+									v = String.valueOf(x);
+								}
+							}
+						}
+						b.append(i == 0 ? "" : ";").append(TableActions.csvCell(v));
+					}
+					b.append("\r\n");
+					rows++;
+				}
+				out.put("csv", b.toString());
+				out.put("rows", rows);
+				out.put("name", this.table.getTableNode().getLabel(locale).replaceAll("[^\\p{L}\\p{N}._-]+", "_") + ".csv");
+				LoggingCategory.getKernel().info("[layout-designer] explorer " + this.explorerId + ": " + session.getUserReference().getUserId() + " exported " + rows
+					+ " record(s) of " + this.table.getTablePath().format());
+			}
+		}
+		catch (final Exception ex)
+		{
+			out.put("error", ExplorerUserService.fail(locale, "csv", ex));
+		}
+		pResponse.getWriter().add(out.toString());
+	};
+
+	/** The fields of a record, groups opened (a list of groups is one column of its own), associations and computed lists left out. */
+	private static void terminals(final SchemaNode pNode, final List<SchemaNode> pOut)
+	{
+		for (final SchemaNode c : pNode.getNodeChildren())
+		{
+			if (c.isAssociationNode() || c.isComplex() && c.getMaxOccurs() > 1)
+			{
+				continue;
+			}
+			if (c.isTerminalValue())
+			{
+				pOut.add(c);
+			}
+			else
+			{
+				ExplorerUserService.terminals(c, pOut);
+			}
+		}
+	}
+
 	/** A pop-up on the records of a linked table whose foreign key holds this record's key (LDXKEY in the command). */
 	private String linkedPopup(final UserServicePaneWriter pWriter, final Session pSession, final JsonNode pAction)
 	{
@@ -529,15 +963,8 @@ public final class ExplorerUserService implements UserService<TableViewEntitySel
 	{
 		try
 		{
-			final StringBuilder xpath = new StringBuilder(pTable.format()).append('[');
-			for (int i = 0; i < pKey.length; i++)
-			{
-				xpath.append(i == 0 ? "" : " and ").append(ExplorerUserService.step(pKey[i])).append("='").append(ExplorerUserService.MARK)
-					.append(i).append('\'');
-			}
-			xpath.append(']');
 			final UIHttpManagerComponent wc = pWriter.createWebComponentForSubSession();
-			wc.select(this.dataset.getHome().getKey(), this.dataset.getAdaptationName(), xpath.toString());
+			wc.select(this.dataset.getHome().getKey(), this.dataset.getAdaptationName(), ExplorerUserService.recordXPath(pTable, pKey, ExplorerUserService.MARK));
 			if (pSetup != null)
 			{
 				pSetup.apply(wc);
@@ -783,7 +1210,9 @@ public final class ExplorerUserService implements UserService<TableViewEntitySel
 				}
 				request.facetSearch.putAll(ExplorerUserService.pairs(pContext.getParameter("fq")));
 				request.favorites = ExplorerStore.favorites(this.dataset.getHome().getRepository(), session.getUserReference().getUserId(), this.explorerId, this.dataset);
-				request.part = "main".equals(pContext.getParameter("part")) || "facets".equals(pContext.getParameter("part")) ? pContext.getParameter("part") : "all";
+				// 1.37.2: "keys" = the keys of every record the page's filters keep (up to the selection's maximum), to tick them all
+				final boolean keysOnly = "keys".equals(pContext.getParameter("part"));
+				request.part = keysOnly ? "main" : "main".equals(pContext.getParameter("part")) || "facets".equals(pContext.getParameter("part")) ? pContext.getParameter("part") : "all";
 				for (final String id : String.valueOf(pContext.getParameter("closed")).split(";"))
 				{
 					if (!id.isEmpty() && !"null".equals(id))
@@ -799,13 +1228,21 @@ public final class ExplorerUserService implements UserService<TableViewEntitySel
 				final long gen = ExplorerUserService.integer(pContext.getParameter("gen"), 0, 0, Integer.MAX_VALUE);
 				final java.util.concurrent.atomic.AtomicLong latest = ExplorerUserService.LATEST.computeIfAbsent(tab, k -> new java.util.concurrent.atomic.AtomicLong());
 				latest.accumulateAndGet(gen, Math::max);
-				request.cancelled = () -> latest.get() > gen;
+				// the keys asked to tick everything are not a page the user is still typing over: never cancelled
+				request.cancelled = keysOnly ? () -> false : () -> latest.get() > gen;
 				if (ExplorerUserService.LATEST.size() > 10_000)
 				{
 					ExplorerUserService.LATEST.clear();
 				}
 				final int off = ExplorerUserService.integer(pContext.getParameter("off"), 0, 0, Integer.MAX_VALUE);
-				final int lim = ExplorerUserService.integer(pContext.getParameter("lim"), view.spec.pageSize, 1, 96);
+				final JsonNode header = view.spec.layout.path("header");
+				final int lim = keysOnly ? TableActions.selectionMax(header) : ExplorerUserService.integer(pContext.getParameter("lim"), view.spec.pageSize, 1, 96);
+				if (keysOnly && !TableActions.selection(header))
+				{
+					out.put("error", Messages.get(session.getLocale(), "explorer.denied"));
+					pResponse.getWriter().add(out.toString());
+					return;
+				}
 				// an administrator may ask what EBX was asked, with each statement's time
 				final boolean explain = "1".equals(pContext.getParameter("explain")) && session.isUserInRole(com.orchestranetworks.service.Profile.ADMINISTRATOR);
 				final long start = System.currentTimeMillis();
@@ -816,7 +1253,29 @@ public final class ExplorerUserService implements UserService<TableViewEntitySel
 				{
 					Engine.startTrace();
 				}
-				final Query.Result result = Query.run(view, request, off, lim);
+				final Query.Result result = Query.run(view, request, keysOnly ? 0 : off, lim);
+				if (keysOnly)
+				{
+					out.put("total", result.total);
+					final ArrayNode keys = out.putArray("keys");
+					for (final String k : result.keys)
+					{
+						final Adaptation record = ExplorerUserService.visibleRecord(this.table, k, session);
+						if (record == null)
+						{
+							continue;
+						}
+						final ObjectNode o = keys.addObject();
+						o.put("k", k);
+						final ArrayNode pk = o.putArray("pk");
+						for (final Path p : this.table.getPrimaryKeySpec())
+						{
+							pk.add(Cond.key(record.get(p)));
+						}
+					}
+					pResponse.getWriter().add(out.toString());
+					return;
+				}
 				if (!"facets".equals(request.part))
 				{
 					out.put("all", result.all);
